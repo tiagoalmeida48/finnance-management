@@ -7,10 +7,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Input,
   Label,
   SelectMenu,
   entityOptionIcon,
 } from '@/shared/components/ui';
+import { todayInputValue } from '@/shared/utils';
 import { formatCurrency } from '../constants';
 import type { PayItemInput, TrackingItem } from '../types/tracking.types';
 import type { TrackingAccount } from '../services/trackingService';
@@ -33,28 +35,34 @@ export function TrackingPayModal({
   onEdit,
 }: TrackingPayModalProps) {
   const [accountId, setAccountId] = useState(item.account ? String(item.account) : '');
+  const [paymentDate, setPaymentDate] = useState(todayInputValue);
 
   const handleConfirm = () => {
-    if (!accountId) return;
-    onConfirm({ account: Number(accountId) });
+    if (!accountId || !paymentDate) return;
+    onConfirm({ account: Number(accountId), paymentDate });
   };
 
   return (
     <Dialog open onOpenChange={(value) => (value ? undefined : onClose())}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={Wallet}>
           <DialogTitle>Registrar pagamento</DialogTitle>
         </DialogHeader>
 
-        <div className="mb-4 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2">
+        <div className="mb-4 flex items-center gap-2 rounded-md border border-border bg-surface-2 px-4 py-3">
           {item.itemType === 'card' ? (
-            <CreditCard size={16} className="shrink-0 text-primary" />
+            <CreditCard size={16} className="shrink-0 text-text-muted" />
           ) : (
-            <Wallet size={16} className="shrink-0 text-primary" />
+            <Wallet size={16} className="shrink-0 text-text-muted" />
           )}
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-text">{item.name}</p>
-            <p className="text-xs text-text-muted">{formatCurrency(item.total)}</p>
+            <p className="truncate font-semibold text-text">{item.name}</p>
+            <p className="nums text-small text-text-muted">
+              {formatCurrency(item.isPaid ? item.total : item.remaining)}
+              {!item.isPaid && item.remaining < item.total
+                ? ` em aberto, de ${formatCurrency(item.total)}`
+                : ''}
+            </p>
           </div>
         </div>
 
@@ -62,7 +70,16 @@ export function TrackingPayModal({
           <p className="text-sm text-text-muted">Lançamento já pago.</p>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col">
+              <Label htmlFor="tracking-date">Data do pagamento</Label>
+              <Input
+                id="tracking-date"
+                type="date"
+                value={paymentDate}
+                onChange={(event) => setPaymentDate(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-col">
               <Label htmlFor="tracking-account">Conta de débito</Label>
               <SelectMenu
                 id="tracking-account"
@@ -88,11 +105,15 @@ export function TrackingPayModal({
             <span />
           )}
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={onClose} disabled={isPending}>
+            <Button variant="outline" onClick={onClose} disabled={isPending}>
               {item.isPaid ? 'Fechar' : 'Cancelar'}
             </Button>
             {!item.isPaid ? (
-              <Button onClick={handleConfirm} loading={isPending} disabled={!accountId}>
+              <Button
+                onClick={handleConfirm}
+                loading={isPending}
+                disabled={!accountId || !paymentDate}
+              >
                 Confirmar pagamento
               </Button>
             ) : null}

@@ -41,7 +41,7 @@ Validação **imperativa** na Entity (`ValidateCreate`/`ValidateUpdate`) e no se
 (`ValidatePersistence`), lançando `ApplicationException(Constants.ErrorMessage.X)`.
 **Reforço no banco** (CHECKs `NOT VALID` já validados sobre o legado em 2026-06-26):
 `chk_transaction_amount_positive`, `chk_transaction_card_has_account`,
-`chk_transaction_transfer_account`, `chk_cycle_days`, `chk_settings_salary_percent`.
+`chk_transaction_transfer_account`, `chk_cycle_days`.
 
 ### "transaction"
 - `transaction_type` ∈ `transaction_type` (income/expense/transfer) — FK + validação.
@@ -56,10 +56,6 @@ Validação **imperativa** na Entity (`ValidateCreate`/`ValidateUpdate`) e no se
 - `total_amount >= 0`, `paid_amount >= 0`. O recálculo (`RecalculateInvoiceTotal`)
   deriva `paid` das transações pagas e o limita a `total` (estorno/income reduz
   `total`; ver spec RC-ALG-02).
-
-### settings_salary
-- `hourly_rate >= 0`, `base_salary >= 0`; percentuais em `[0,100]` (Entity + CHECK);
-  `date_start <= date_end`.
 
 ### Formato / coerência (na aplicação)
 - `"user".email`: formato + **unicidade case-insensitive** — **reforçada no banco**
@@ -76,7 +72,6 @@ Validação **imperativa** na Entity (`ValidateCreate`/`ValidateUpdate`) e no se
 - `bank_account`: `current_balance = initial_balance`; cor/ícone default na borda.
 - `credit_card_invoice.invoice_status → OPEN`, `total_amount = 0`, `paid_amount = 0`.
 - `credit_card_statement_cycle.date_end = '9999-12-31'` (ciclo aberto).
-- `settings_salary.date_end = '9999-12-31'` (vigência aberta).
 - `"transaction".fixed = false`, `paid = false`. Todas: `active = true`. Timestamps: §1.
 
 **Tabela extra?** Não.
@@ -88,8 +83,6 @@ Validação **imperativa** na Entity (`ValidateCreate`/`ValidateUpdate`) e no se
 - **1 ciclo de fatura aberto por cartão** — **reforçado no banco** pelo índice único
   parcial `uq_card_open_cycle` (`credit_card_statement_cycle (card) WHERE date_end =
   '9999-12-31'`), além do `ValidateNoCycleOverlap` no serviço.
-- **1 vigência salarial aberta por usuário** — invariante de **aplicação**
-  (`ValidateNoOverlap` em `SettingsSalaryService`); ainda não há índice parcial no banco.
 
 **Tabela extra?** Não.
 
@@ -136,7 +129,21 @@ repositórios (não LINQ/EF):
 - uso/limite por cartão: `total_usage = Σ GREATEST(total_amount − paid_amount, 0)` sobre
   faturas não pagas; `available_limit = credit_limit − total_usage`. O `GREATEST(...,0)`
   evita inflar o limite quando estorno deixa `total < paid`.
-- agregações por `installment_group` / `recurring_group`.
+- agregações por `installment_group` / `recurring_group`. Com período informado, a lista
+  de transações **não agrupa**: cada parcela/recorrência do período é uma linha.
+- descrição de transação parcelada é gravada como informada, sem acrescentar nem remover
+  número; a tag `n/total` vem de `installment_number` e
+  `installment_group.total_installments`.
+- período das transações: compra no cartão entra pelo mês da **fatura** (`due_date`);
+  as demais, por `payment_date`.
+- resumo das transações: receitas/despesas **pagas** nas contas, sem transferências e sem
+  compras no cartão (já representadas pelo pagamento da fatura). Ao filtrar por cartão,
+  categoria, forma de pagamento, busca ou parcelados, as compras no cartão entram.
+  `payable`/`receivable` separam o que está em aberto.
+- dashboard (receitas, despesas e fluxo): mesma regra das contas, sem transferências.
+  Transferência só move saldo: sai de `account` e entra em `to_account` (§4).
+- despesas por categoria: compras no cartão + despesas das contas, **sem** os pagamentos de
+  fatura (identificados por `TransactionDescription.InvoicePaymentPrefix`).
 
 **Tabela extra?** Não. (Se virar gargalo: cache/coluna materializada — decisão futura.)
 
@@ -163,7 +170,7 @@ Autorização por atributo: `[Authorization]` (autenticado) ou `[Authorization(a
 
 Contrato de acesso (aplicado por código, não por tabela de permissões):
 - **Usuário**: CRUD apenas das próprias linhas (account, transaction, category, card,
-  invoice, statement_cycle, salary_settings); lê `system_config`.
+  invoice, statement_cycle); lê `system_config`.
 - **Admin** (+): listar/criar/editar/excluir usuários, resetar senha, escrever
   `system_config`, ler `audit_log` de todos. "Admin não pode se auto-deletar" é regra de
   serviço. Não há integração Pluggy no stack atual.

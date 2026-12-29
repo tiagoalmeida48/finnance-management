@@ -52,6 +52,24 @@ public partial class TransactionService
                                                         filter.SortAsc,
                                                         filter.SortField);
 
+        var hasPeriod = filter.StartDate.HasValue || filter.EndDate.HasValue;
+        var listItems = hasPeriod ? BuildSingleItems(rows) : BuildGroupedItems(rows, GetGroupRows(rows, userId));
+        var items = SortGroupedItems(listItems, filter.SortField, filter.SortAsc);
+
+        var totalLines = items.Count;
+        var offset = filter.Offset < 0 ? 0 : filter.Offset;
+        var limit = filter.Limit <= 0 ? Constants.MaxPageSizeLimit : filter.Limit;
+
+        return new TransactionListResultDto
+        {
+            Items = items.Skip(offset).Take(limit).ToList(),
+            TotalLines = totalLines,
+            HasNextPage = offset + limit < totalLines
+        };
+    }
+
+    private List<TransactionEntity> GetGroupRows(List<TransactionEntity> rows, long userId)
+    {
         var installmentIds = rows
             .Where(r => r.InstallmentGroup is > 0)
             .Select(r => r.InstallmentGroup.Value)
@@ -64,22 +82,16 @@ public partial class TransactionService
             .Distinct()
             .ToList();
 
-        var groupRows = installmentIds.Count > 0 || recurringIds.Count > 0
+        return installmentIds.Count > 0 || recurringIds.Count > 0
             ? transactionRepository.GetByGroupIds(installmentIds, recurringIds, userId)
             : [];
+    }
 
-        var items = SortGroupedItems(BuildGroupedItems(rows, groupRows), filter.SortField, filter.SortAsc);
-
-        var totalLines = items.Count;
-        var offset = filter.Offset < 0 ? 0 : filter.Offset;
-        var limit = filter.Limit <= 0 ? Constants.MaxPageSizeLimit : filter.Limit;
-
-        return new TransactionListResultDto
-        {
-            Items = items.Skip(offset).Take(limit).ToList(),
-            TotalLines = totalLines,
-            HasNextPage = offset + limit < totalLines
-        };
+    private static List<TransactionListItemDto> BuildSingleItems(IEnumerable<TransactionEntity> rows)
+    {
+        return rows
+            .Select(row => new TransactionListItemDto { IsGroup = false, Transaction = row.MapTo<TransactionDisplayDto>() })
+            .ToList();
     }
 
     private static List<TransactionListItemDto> BuildGroupedItems(List<TransactionEntity> rows, List<TransactionEntity> groupRows)
@@ -112,8 +124,7 @@ public partial class TransactionService
 
         var singles = rows.Where(r => r.InstallmentGroup is null or <= 0 && r.RecurringGroup is null or <= 0);
 
-        foreach (var single in singles)
-            result.Add(new TransactionListItemDto { IsGroup = false, Transaction = single.MapTo<TransactionDisplayDto>() });
+        result.AddRange(BuildSingleItems(singles));
 
         return result;
     }
@@ -169,8 +180,14 @@ public partial class TransactionService
             "description" => OrderItems(items, i => Representative(i).Description ?? string.Empty, asc),
             "transaction_type" => OrderItems(items, i => Representative(i).TransactionType, asc),
             "purchase_date" => OrderItems(items, i => Representative(i).PurchaseDate ?? DateTime.MinValue, asc),
-            _ => OrderItems(items, i => Representative(i).PaymentDate ?? DateTime.MinValue, asc)
+            _ => OrderItems(items, i => DisplayDate(Representative(i)), asc)
         };
+    }
+
+    private static DateTime DisplayDate(TransactionDisplayDto item)
+    {
+        var date = item.Card is > 0 ? item.PurchaseDate ?? item.PaymentDate : item.PaymentDate ?? item.PurchaseDate;
+        return date ?? DateTime.MinValue;
     }
 
     private static TransactionDisplayDto Representative(TransactionListItemDto item)
@@ -193,7 +210,8 @@ public partial class TransactionService
         {
             Income = totals.Income,
             Expense = totals.Expense,
-            Pending = totals.Pending
+            Payable = totals.Payable,
+            Receivable = totals.Receivable
         };
     }
 }

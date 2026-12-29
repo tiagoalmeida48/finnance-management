@@ -42,7 +42,7 @@ public partial class TransactionService
         if (invoice <= 0)
             throw new ApplicationException(Constants.ErrorMessage.InvoiceNotFound);
 
-        var invoiceEntity = creditCardInvoiceService.GetInvoice(invoice, userId);
+        creditCardInvoiceService.GetInvoice(invoice, userId);
         bankAccountService.Get(account, userId);
 
         var ids = transactionRepository.SearchUnpaidIdsByInvoice(invoice, userId);
@@ -50,9 +50,12 @@ public partial class TransactionService
             return true;
 
         var items = transactionRepository.GetByIds(ids, userId);
-        var billTotal = invoiceEntity.TotalAmount;
 
         using var tran = GetTransaction();
+
+        creditCardInvoiceService.RecalculateInvoiceTotal(invoice, userId);
+        var invoiceEntity = creditCardInvoiceService.GetInvoice(invoice, userId);
+        var openAmount = invoiceEntity.TotalAmount - invoiceEntity.PaidAmount;
 
         foreach (var current in items)
         {
@@ -64,9 +67,9 @@ public partial class TransactionService
         {
             User = userId,
             TransactionType = Constants.TransactionTypeId.EXPENSE,
-            Amount = billTotal,
+            Amount = openAmount,
             PaymentDate = paymentDate,
-            Description = $"Pgto Fatura {invoiceEntity.MonthKey}",
+            Description = $"{Constants.TransactionDescription.InvoicePaymentPrefix} {invoiceEntity.MonthKey}",
             Account = account,
             Paid = true
         };
@@ -179,7 +182,6 @@ public partial class TransactionService
 
         var insertionNumber = Math.Min(selectedNumber + 1, currentTotal + 1);
         var newTotal = currentTotal + 1;
-        var baseDescription = StripSuffix(selected.Description);
 
         var affected = new HashSet<long>();
 
@@ -204,7 +206,7 @@ public partial class TransactionService
             sibling.InstallmentNumber = number + 1;
             sibling.PaymentDate = AddMonths(sibling.PaymentDate, 1);
             sibling.PurchaseDate = AddMonths(sibling.PurchaseDate, 1);
-            sibling.Description = baseDescription;
+            sibling.Description = selected.Description;
 
             transactionRepository.UpdateTransaction(sibling);
 
@@ -222,7 +224,7 @@ public partial class TransactionService
             Amount = selected.Amount,
             PaymentDate = newPaymentDate,
             PurchaseDate = newPurchaseDate,
-            Description = baseDescription,
+            Description = selected.Description,
             Account = selected.Account,
             ToAccount = selected.ToAccount,
             Card = selected.Card,
@@ -370,7 +372,7 @@ public partial class TransactionService
         }
 
         if (updates.Description != null)
-            current.Description = StripSuffix(updates.Description);
+            current.Description = updates.Description;
 
         return relink;
     }

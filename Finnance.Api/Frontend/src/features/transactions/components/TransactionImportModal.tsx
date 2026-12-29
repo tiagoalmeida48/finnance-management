@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Check, Download, FileText, Upload } from 'lucide-react';
+import { Check, Download, FileText, FileUp, Upload } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -18,8 +18,6 @@ interface TransactionImportModalProps {
   onClose: () => void;
 }
 
-const labelClass = 'font-mono text-[0.65rem] uppercase tracking-wider text-text-muted';
-
 export function TransactionImportModal({ open, onClose }: TransactionImportModalProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const logic = useTransactionImportLogic(open, onClose);
@@ -31,7 +29,7 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
       className="max-w-5xl"
     >
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={FileUp}>
           <DialogTitle>Importar Transações (CSV)</DialogTitle>
         </DialogHeader>
 
@@ -45,9 +43,9 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
 
         <div className="space-y-4">
           {logic.fileInfo ? (
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2 px-4 py-3">
               <div className="flex items-center gap-3">
-                <FileText size={20} className="text-primary" />
+                <FileText size={20} className="text-primary-text" />
                 <div>
                   <p className="font-semibold text-text">{logic.fileInfo.name}</p>
                   <p className="text-xs text-text-muted">
@@ -55,7 +53,12 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
                   </p>
                 </div>
               </div>
-              <Button type="button" variant="ghost" size="sm" onClick={() => fileRef.current?.click()}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => fileRef.current?.click()}
+              >
                 Trocar arquivo
               </Button>
             </div>
@@ -63,17 +66,21 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-bg/30 px-4 py-6 text-sm text-text-muted transition-colors hover:border-primary/50 hover:text-text"
+              className="flex w-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border-strong bg-surface-2 px-6 py-10 text-sm text-text-soft transition-colors hover:border-primary hover:bg-primary-soft"
             >
-              <Upload size={18} />
-              Selecionar arquivo CSV
+              <Upload size={32} strokeWidth={1.5} className="text-text-muted" />
+              <span className="font-semibold text-primary-text underline">
+                Selecionar arquivo CSV
+              </span>
             </button>
           )}
 
           {logic.fileInfo ? (
             <>
-              <div className="rounded-lg border border-border bg-surface-2/40 p-3">
-                <p className={`${labelClass} mb-2`}>Configurações globais da importação</p>
+              <div className="rounded-lg border border-border bg-surface p-4">
+                <p className="label-caps mb-2 text-text-hint">
+                  Configurações globais da importação
+                </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <SelectMenu
                     placeholder="Forma de pagamento"
@@ -99,7 +106,7 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
 
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-text">Preview dos Dados</p>
-                <Badge variant={logic.validCount === logic.rows.length ? 'income' : 'expense'}>
+                <Badge variant={logic.validCount === logic.rows.length ? 'income' : 'warning'}>
                   {logic.validCount} de {logic.rows.length} válidos
                 </Badge>
               </div>
@@ -118,7 +125,7 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
               )}
 
               {logic.errors.length > 0 && (
-                <div className="max-h-24 space-y-0.5 overflow-auto rounded-lg border border-expense/30 bg-expense/5 p-2 text-xs text-expense">
+                <div className="max-h-24 space-y-0.5 overflow-auto rounded-md border border-border bg-expense-soft p-2 text-xs text-expense">
                   {logic.errors.slice(0, 8).map((error) => (
                     <p key={error}>{error}</p>
                   ))}
@@ -144,10 +151,20 @@ export function TransactionImportModal({ open, onClose }: TransactionImportModal
             Baixar modelo
           </Button>
           <div className="flex gap-2">
-            <Button type="button" variant="ghost" onClick={logic.handleClose} disabled={logic.importing}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={logic.handleClose}
+              disabled={logic.importing}
+            >
               Cancelar
             </Button>
-            <Button type="button" onClick={logic.runImport} loading={logic.importing} disabled={!logic.canImport}>
+            <Button
+              type="button"
+              onClick={logic.runImport}
+              loading={logic.importing}
+              disabled={!logic.canImport}
+            >
               <Check size={16} />
               Importar {logic.validCount} {logic.validCount === 1 ? 'Transação' : 'Transações'}
             </Button>

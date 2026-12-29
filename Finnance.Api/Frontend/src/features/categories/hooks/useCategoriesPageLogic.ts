@@ -35,6 +35,20 @@ export function useCategoriesPageLogic() {
     return allCategories.filter((item) => item.categoryType === target);
   }, [allCategories, typeFilter]);
 
+  const groups = useMemo(
+    () =>
+      [
+        { label: 'Receitas', categoryType: CategoryTypeId.INCOME },
+        { label: 'Despesas', categoryType: CategoryTypeId.EXPENSE },
+      ]
+        .map(({ label, categoryType }) => ({
+          label,
+          items: categories.filter((item) => item.categoryType === categoryType),
+        }))
+        .filter((group) => group.items.length > 0),
+    [categories],
+  );
+
   const isEmpty = !categoriesQuery.isLoading && (categoriesQuery.data ?? []).length === 0;
 
   const openCreate = () => {
@@ -75,7 +89,7 @@ export function useCategoriesPageLogic() {
   };
 
   return {
-    categories,
+    groups,
     hasCategories: allCategories.length > 0,
     typeFilter,
     setTypeFilter,

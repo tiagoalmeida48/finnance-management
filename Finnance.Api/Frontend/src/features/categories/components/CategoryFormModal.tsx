@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Tags } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -35,7 +36,6 @@ interface CategoryFormModalProps {
   onClose: () => void;
   onSubmit: (values: CategoryFormValues) => void;
 }
-
 
 const emptyValues: CategoryFormValues = {
   name: '',
@@ -87,7 +87,7 @@ export function CategoryFormModal({
   return (
     <Dialog open={open} onOpenChange={(value) => (value ? undefined : onClose())}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={Tags}>
           <DialogTitle>{category ? 'Editar categoria' : 'Nova categoria'}</DialogTitle>
         </DialogHeader>
 
@@ -108,8 +108,8 @@ export function CategoryFormModal({
                     onClick={() => setValue('categoryType', option.value, { shouldDirty: true })}
                     className={cn(
                       'rounded-md border px-3 py-2 text-sm font-medium transition-colors',
-                      selected && optionIsIncome && 'border-income bg-income/10 text-income',
-                      selected && !optionIsIncome && 'border-expense bg-expense/10 text-expense',
+                      selected && optionIsIncome && 'border-income bg-income-soft text-income',
+                      selected && !optionIsIncome && 'border-expense bg-expense-soft text-expense',
                       !selected && 'border-border bg-surface text-text-muted hover:bg-surface-2',
                     )}
                   >
@@ -119,7 +119,7 @@ export function CategoryFormModal({
               })}
             </div>
             {errors.categoryType && (
-              <p className="mt-1 text-xs text-expense">{errors.categoryType.message}</p>
+              <p className="mt-1 text-small text-expense">{errors.categoryType.message}</p>
             )}
           </div>
 
@@ -132,7 +132,7 @@ export function CategoryFormModal({
               className="w-full"
               {...register('name')}
             />
-            {errors.name && <p className="mt-1 text-xs text-expense">{errors.name.message}</p>}
+            {errors.name && <p className="mt-1 text-small text-expense">{errors.name.message}</p>}
           </div>
 
           <div>
@@ -140,14 +140,14 @@ export function CategoryFormModal({
             <input
               id="category-color"
               type="color"
-              className="h-9 w-full rounded-lg border border-border bg-bg/60 p-1"
+              className="h-ctl-lg w-full cursor-pointer rounded-md border border-border-strong bg-surface p-1"
               {...register('color')}
             />
           </div>
 
           <div className="sm:col-span-2">
             <Label>Ícone</Label>
-            <div className="grid max-h-44 grid-cols-8 gap-2 overflow-y-auto rounded-md border border-border bg-surface-2/30 p-2">
+            <div className="grid max-h-44 grid-cols-6 gap-2 overflow-y-auto rounded-md border border-border-strong bg-surface-2 p-2 sm:grid-cols-10">
               {CATEGORY_ICONS.map((option) => (
                 <button
                   key={option}
@@ -157,7 +157,7 @@ export function CategoryFormModal({
                   className={cn(
                     'flex h-9 w-9 items-center justify-center rounded-md border text-text-muted transition-colors',
                     selectedIcon === option
-                      ? 'border-primary bg-primary/10 text-text'
+                      ? 'border-primary bg-primary-soft text-primary-text'
                       : 'border-border bg-surface hover:bg-surface-2',
                   )}
                 >
@@ -168,7 +168,7 @@ export function CategoryFormModal({
           </div>
 
           <DialogFooter className="sm:col-span-2">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
             <Button type="submit" loading={saving}>

@@ -14,16 +14,14 @@ export function MonthlyTrackingProgress({
   return (
     <div className="mb-2">
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-xs text-text-muted">
+        <span className="text-small text-text-muted">
           {paidItems} de {totalItems} pagos
         </span>
-        <span className={`text-xs font-bold ${isSettled ? 'text-income' : 'text-primary'}`}>
-          {progress}%
-        </span>
+        <span className="nums text-small font-semibold text-text">{progress}%</span>
       </div>
-      <div className="h-[7px] overflow-hidden rounded-full bg-surface">
+      <div className="h-2 overflow-hidden rounded-full bg-surface-2">
         <div
-          className={`h-full rounded-full transition-all ${isSettled ? 'bg-income' : 'bg-primary'}`}
+          className={`h-full rounded-full transition-all ${isSettled ? 'bg-income' : 'bg-[var(--warn-solid)]'}`}
           style={{ width: `${progress}%` }}
         />
       </div>

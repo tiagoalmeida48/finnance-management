@@ -1,36 +1,46 @@
+import { ChevronDown } from 'lucide-react';
+import { Badge, Button } from '@/shared/components/ui';
 import { formatCurrency } from '../constants';
+import { isSettledMonth, remainingAmount } from '../trackingMonths';
+import type { MonthlyTrackingData } from '../types/tracking.types';
 
 interface MonthlyTrackingHeaderProps {
-  monthName: string;
-  totalAmount: number;
-  isSettled: boolean;
+  data: MonthlyTrackingData;
+  expanded: boolean;
+  onToggle: () => void;
 }
 
-export function MonthlyTrackingHeader({
-  monthName,
-  totalAmount,
-  isSettled,
-}: MonthlyTrackingHeaderProps) {
+export function MonthlyTrackingHeader({ data, expanded, onToggle }: MonthlyTrackingHeaderProps) {
+  const settled = isSettledMonth(data);
+
   return (
     <div className="mb-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-base font-bold capitalize text-text">
-          {monthName}
-        </span>
-        <span
-          className={`inline-flex h-[22px] shrink-0 items-center rounded-full border px-2 font-mono text-[0.6rem] uppercase tracking-wider ${
-            isSettled
-              ? 'border-income/35 bg-income/10 text-income'
-              : 'border-primary/35 bg-primary/10 text-primary'
-          }`}
+        <h3 className="min-w-0 flex-1 truncate text-h3 capitalize text-text">{data.monthName}</h3>
+        <Badge variant={settled ? 'income' : 'warning'}>{settled ? 'Quitado' : 'Pendente'}</Badge>
+        <Button
+          type="button"
+          variant="ghost"
+          size="row"
+          aria-expanded={expanded}
+          aria-label={`${expanded ? 'Recolher' : 'Expandir'} ${data.monthName}`}
+          onClick={onToggle}
         >
-          {isSettled ? 'Quitado' : 'Pendente'}
-        </span>
+          <ChevronDown
+            size={16}
+            className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
+          />
+        </Button>
       </div>
 
-      <span className={`nums text-base font-semibold ${isSettled ? 'text-income' : 'text-primary'}`}>
-        {formatCurrency(totalAmount)}
-      </span>
+      <p className="nums flex flex-wrap items-baseline gap-x-2">
+        <span className="font-display text-h2 font-semibold text-text">
+          {formatCurrency(remainingAmount(data))}
+        </span>
+        <span className="text-small text-text-muted">
+          a pagar de {formatCurrency(data.totalAmount)}
+        </span>
+      </p>
     </div>
   );
 }

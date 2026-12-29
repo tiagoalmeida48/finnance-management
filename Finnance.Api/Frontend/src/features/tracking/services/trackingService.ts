@@ -5,6 +5,7 @@ export interface TrackingMonthlyItem {
   itemType: string;
   name: string;
   total: number;
+  remaining?: number;
   isPaid: boolean;
   account: number | null;
 }
@@ -32,11 +33,13 @@ export const trackingService = {
   listAccounts: (): Promise<TrackingAccount[]> =>
     apiClient.get<TrackingAccount[]>('/bank-account/list'),
 
-  togglePaid: (transaction: number): Promise<boolean> =>
-    apiClient.put<boolean>('/transaction/toggle-paid', transaction),
-
-  pay: (transaction: number, account: number): Promise<boolean> =>
-    apiClient.put<boolean>('/transaction/update', { transaction, paid: true, account }),
+  pay: (transaction: number, account: number, paymentDate: string): Promise<boolean> =>
+    apiClient.put<boolean>('/transaction/update', {
+      transaction,
+      paid: true,
+      account,
+      paymentDate,
+    }),
 
   payBill: (invoice: number, account: number, paymentDate: string): Promise<boolean> =>
     apiClient.post<boolean>('/transaction/pay-bill', { invoice, account, paymentDate }),

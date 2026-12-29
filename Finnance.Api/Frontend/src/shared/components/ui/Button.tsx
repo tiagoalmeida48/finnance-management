@@ -4,21 +4,22 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/shared/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md font-mono font-medium uppercase tracking-wider transition-all duration-150 disabled:cursor-not-allowed disabled:shadow-none disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg active:scale-[0.98]',
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition duration-150 active:scale-[0.975] disabled:pointer-events-none disabled:opacity-55 focus-visible:shadow-focus focus-visible:outline-none',
   {
     variants: {
       variant: {
-        primary:
-          'bg-gradient-to-b from-primary-soft to-primary text-bg hover:shadow-glow hover:brightness-[1.05] disabled:from-surface-2 disabled:to-surface-2 disabled:text-text-muted',
-        secondary: 'bg-surface-2 hover:bg-surface-3 text-text border border-border',
-        ghost: 'hover:bg-surface-2 text-text',
-        danger: 'bg-expense hover:brightness-110 text-white',
-        outline: 'border border-border hover:bg-surface-2 hover:border-border-strong text-text',
+        primary: 'bg-primary text-on-primary shadow-e1 hover:bg-primary-hover',
+        secondary: 'border border-border-strong bg-surface text-text-soft hover:bg-surface-2',
+        ghost: 'text-text-muted hover:bg-surface-2 hover:text-text',
+        danger: 'border border-expense text-expense hover:bg-expense-soft',
+        outline: 'border border-border-strong bg-surface text-text-soft hover:bg-surface-2',
       },
       size: {
-        sm: 'px-3 py-1.5 text-[0.7rem]',
-        md: 'px-4 py-2 text-xs',
-        lg: 'px-5 py-2.5 text-[0.8rem]',
+        row: 'h-ctl-xs w-ctl-xs rounded-sm p-0',
+        icon: 'h-ctl-md w-ctl-md p-0',
+        sm: 'h-ctl-sm rounded-sm px-3 text-small',
+        md: 'h-ctl-md px-4 text-sm',
+        lg: 'h-ctl-lg px-5 text-sm',
       },
     },
     defaultVariants: {
@@ -29,9 +30,11 @@ const buttonVariants = cva(
 );
 
 const spinnerSize = {
+  row: 'h-3.5 w-3.5',
+  icon: 'h-4 w-4',
   sm: 'h-3.5 w-3.5',
   md: 'h-4 w-4',
-  lg: 'h-5 w-5',
+  lg: 'h-4 w-4',
 };
 
 interface ButtonProps

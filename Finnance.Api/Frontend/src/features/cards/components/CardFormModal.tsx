@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { CreditCard as CreditCardIcon } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -100,7 +101,7 @@ export function CardFormModal({
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={CreditCardIcon}>
           <DialogTitle>{card ? 'Editar cartão' : 'Novo cartão'}</DialogTitle>
         </DialogHeader>
 
@@ -128,14 +129,14 @@ export function CardFormModal({
               )}
             />
             {errors.bankAccount && (
-              <p className="text-expense text-xs mt-1">{errors.bankAccount.message}</p>
+              <p className="mt-1 text-small text-expense">{errors.bankAccount.message}</p>
             )}
           </div>
 
           <div>
             <Label htmlFor="card-name">Nome</Label>
             <Input id="card-name" className="w-full" maxLength={100} {...register('name')} />
-            {errors.name && <p className="text-expense text-xs mt-1">{errors.name.message}</p>}
+            {errors.name && <p className="mt-1 text-small text-expense">{errors.name.message}</p>}
           </div>
 
           <div>
@@ -156,7 +157,7 @@ export function CardFormModal({
               )}
             />
             {errors.creditLimit && (
-              <p className="text-expense text-xs mt-1">{errors.creditLimit.message}</p>
+              <p className="mt-1 text-small text-expense">{errors.creditLimit.message}</p>
             )}
           </div>
           <div>
@@ -164,7 +165,7 @@ export function CardFormModal({
             <input
               id="card-color"
               type="color"
-              className="h-9 w-full rounded-lg border border-border bg-bg/60 p-1"
+              className="h-ctl-lg w-full cursor-pointer rounded-md border border-border-strong bg-surface p-1"
               {...register('color')}
             />
           </div>
@@ -189,7 +190,7 @@ export function CardFormModal({
                   )}
                 />
                 {errors.closingDay && (
-                  <p className="text-expense text-xs mt-1">{errors.closingDay.message}</p>
+                  <p className="mt-1 text-small text-expense">{errors.closingDay.message}</p>
                 )}
               </div>
 
@@ -211,7 +212,7 @@ export function CardFormModal({
                   )}
                 />
                 {errors.dueDay && (
-                  <p className="text-expense text-xs mt-1">{errors.dueDay.message}</p>
+                  <p className="mt-1 text-small text-expense">{errors.dueDay.message}</p>
                 )}
               </div>
 
@@ -244,7 +245,7 @@ export function CardFormModal({
           ) : null}
 
           <DialogFooter className="sm:col-span-2">
-            <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
               Cancelar
             </Button>
             <Button type="submit" loading={saving}>

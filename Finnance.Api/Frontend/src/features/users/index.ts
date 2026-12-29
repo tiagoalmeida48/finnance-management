@@ -1,4 +1,4 @@
-export { UsersTable } from './components/UsersTable';
+export { UsersList } from './components/UsersList';
 export { UserFormModal } from './components/UserFormModal';
 export { UserPasswordModal } from './components/UserPasswordModal';
 export { DeleteUserDialog } from './components/DeleteUserDialog';

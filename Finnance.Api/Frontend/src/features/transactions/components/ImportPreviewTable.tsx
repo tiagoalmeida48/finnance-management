@@ -29,7 +29,7 @@ export function ImportPreviewTable({
   return (
     <div className="max-h-[45vh] overflow-auto">
       <div className="min-w-[720px] space-y-2">
-        <div className={`${cols} px-1 font-mono text-[0.6rem] uppercase tracking-wider text-text-muted`}>
+        <div className={`${cols} rounded-md bg-surface-2 px-2 py-2 text-xs font-semibold uppercase tracking-[0.025em] text-text-soft`}>
           <span>Data</span>
           <span>Descrição</span>
           <span>Valor</span>
@@ -39,7 +39,7 @@ export function ImportPreviewTable({
         </div>
 
         {rows.map((row, index) => (
-          <div key={index} className={`${cols} rounded-lg border border-border bg-surface-2 p-2`}>
+          <div key={index} className={`${cols} rounded-md border border-border bg-surface p-2`}>
             <Input
               type="date"
               value={row.date}
@@ -68,11 +68,11 @@ export function ImportPreviewTable({
               onChange={(event) => onChange(index, { installments: event.target.value })}
             />
             <div className="flex items-center justify-end gap-1">
-              <Check className={`h-4 w-4 ${rowValid(row) ? 'text-income' : 'text-text-muted/40'}`} />
+              <Check className={`h-4 w-4 ${rowValid(row) ? 'text-income' : 'text-text-hint'}`} />
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="row"
                 className="text-text-muted hover:text-expense"
                 aria-label="Remover linha"
                 onClick={() => onRemove(index)}

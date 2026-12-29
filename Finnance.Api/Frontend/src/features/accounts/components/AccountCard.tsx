@@ -19,11 +19,11 @@ export function AccountCard({
   onToggleActive,
 }: AccountCardProps) {
   return (
-    <Card className="flex flex-col gap-3 transition-colors hover:border-primary/40">
+    <Card className="flex flex-col gap-3 p-4 transition-colors hover:border-border-strong">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className="h-11 w-11 shrink-0 rounded-lg flex items-center justify-center overflow-hidden"
+            className="h-11 w-11 shrink-0 rounded-md flex items-center justify-center overflow-hidden"
             style={{ backgroundColor: `${account.color}33`, color: account.color }}
           >
             <EntityIcon name={account.icon} size={20} fallback="Wallet" />
@@ -33,14 +33,14 @@ export function AccountCard({
             {accountTypeName && <p className="text-sm text-text-muted truncate">{accountTypeName}</p>}
           </div>
         </div>
-        <Badge variant={account.active ? 'income' : 'expense'}>
+        <Badge variant={account.active ? 'income' : 'default'}>
           {account.active ? 'Ativa' : 'Inativa'}
         </Badge>
       </div>
 
       <div>
-        <p className="mono-label text-[10px] text-text-muted">Saldo atual</p>
-        <p className="nums mt-1 text-2xl font-semibold text-text">
+        <p className="label-caps text-text-muted">Saldo atual</p>
+        <p className="nums mt-1 font-display text-h2 font-semibold text-text">
           {formatCurrency(account.currentBalance)}
         </p>
       </div>
@@ -50,7 +50,7 @@ export function AccountCard({
       <div className="flex gap-2 justify-end mt-auto pt-2">
         <Button
           variant="ghost"
-          size="sm"
+          size="row"
           aria-label={account.active ? 'Desativar conta' : 'Ativar conta'}
           title={account.active ? 'Desativar' : 'Ativar'}
           onClick={() => onToggleActive(account)}
@@ -59,7 +59,7 @@ export function AccountCard({
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="row"
           aria-label="Editar conta"
           onClick={() => onEdit(account)}
         >
@@ -67,9 +67,9 @@ export function AccountCard({
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="row"
           aria-label="Excluir conta"
-          className="text-expense hover:text-expense hover:brightness-125"
+          className="text-expense hover:bg-expense-soft hover:text-expense"
           onClick={() => onDelete(account)}
         >
           <Trash2 className="h-4 w-4" />

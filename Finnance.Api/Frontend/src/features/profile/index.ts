@@ -1,3 +1,4 @@
+export { ProfileSummaryCard } from './components/ProfileSummaryCard';
 export { PersonalInfoForm } from './components/PersonalInfoForm';
 export { SecurityForm } from './components/SecurityForm';
 export { MarketingPreferencesForm } from './components/MarketingPreferencesForm';

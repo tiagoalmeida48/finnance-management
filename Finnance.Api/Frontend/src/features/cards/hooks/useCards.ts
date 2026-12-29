@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/shared/components/feedback';
 import { transactionsService } from '@/features/transactions';
 import type { TransactionUpdateInput } from '@/features/transactions';
@@ -22,6 +22,7 @@ export const cardsKeys = {
   stats: (card: number) => ['cards', 'stats', card] as const,
   invoices: (card: number, year: number, offset: number) =>
     ['cards', 'invoices', card, year, offset] as const,
+  invoicesByYear: (year: number) => ['cards', 'invoices-year', year] as const,
   invoiceTransactions: (invoice: number, sortField: string, sortAsc: boolean) =>
     ['cards', 'invoice-transactions', invoice, sortField, sortAsc] as const,
   bankAccounts: ['cards', 'bank-accounts'] as const,
@@ -71,6 +72,20 @@ export function useCardInvoices(card: number | null, year: number, limit: number
     queryFn: () => invoicesService.getByCard(card as number, year, limit, offset),
     enabled: card !== null,
     placeholderData: (previous) => previous,
+  });
+}
+
+export function useInvoicesByYears(years: number[]) {
+  return useQueries({
+    queries: years.map((year) => ({
+      queryKey: cardsKeys.invoicesByYear(year),
+      queryFn: () => invoicesService.listByYear(year),
+    })),
+    combine: (results) => ({
+      invoices: results.flatMap((result) => result.data ?? []),
+      isLoading: results.some((result) => result.isLoading),
+      isError: results.some((result) => result.isError),
+    }),
   });
 }
 

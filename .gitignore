@@ -54,6 +54,7 @@ artifacts/
 Finnance.Api/wwwroot/assets/
 Finnance.Api/wwwroot/index.html
 Finnance.Api/wwwroot/finnance-icon.svg
+Finnance.Api/wwwroot/theme-init.js
 
 Finnance.Api/appsettings.Development.json
 

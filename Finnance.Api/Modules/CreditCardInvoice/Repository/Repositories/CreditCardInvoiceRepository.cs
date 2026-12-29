@@ -200,7 +200,7 @@ public class CreditCardInvoiceRepository : BaseRepository<CreditCardInvoiceEntit
         var sql = $"""
                    SELECT
                        COALESCE(SUM(CASE WHEN transaction_type = @income THEN -amount ELSE amount END), 0) AS total,
-                       COALESCE(SUM(CASE WHEN paid = TRUE AND transaction_type <> @income THEN amount ELSE 0 END), 0) AS paid
+                       COALESCE(SUM(CASE WHEN paid = FALSE THEN 0 WHEN transaction_type = @income THEN -amount ELSE amount END), 0) AS paid
                    FROM "transaction"
                    WHERE invoice = @invoice AND "user" = @user AND active = TRUE{GetTenantClause()}
                    """;

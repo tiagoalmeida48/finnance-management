@@ -21,9 +21,6 @@ const FinancesPage = lazy(() =>
 const CategoriesPage = lazy(() =>
   import('@/pages/categories/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
 );
-const SalaryPage = lazy(() =>
-  import('@/pages/salary/SalaryPage').then((m) => ({ default: m.SalaryPage })),
-);
 const CreditCardDetailsPage = lazy(() =>
   import('@/pages/cards/CreditCardDetailsPage').then((m) => ({ default: m.CreditCardDetailsPage })),
 );
@@ -69,14 +66,6 @@ export function AppRouter() {
         <Route path="/cards" element={<Navigate to="/finances" replace />} />
         <Route path="/cards/:id" element={<Lazy><CreditCardDetailsPage /></Lazy>} />
         <Route path="/categories" element={<Lazy><CategoriesPage /></Lazy>} />
-        <Route
-          path="/salary"
-          element={
-            <AdminRoute>
-              <Lazy><SalaryPage /></Lazy>
-            </AdminRoute>
-          }
-        />
         <Route path="/tracking" element={<Lazy><TrackingPage /></Lazy>} />
         <Route path="/profile" element={<Lazy><ProfilePage /></Lazy>} />
         <Route

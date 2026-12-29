@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -17,9 +18,9 @@ interface DeleteCardDialogProps {
 
 export function DeleteCardDialog({ card, deleting, onClose, onConfirm }: DeleteCardDialogProps) {
   return (
-    <Dialog open={Boolean(card)} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={Boolean(card)} onOpenChange={(open) => !open && onClose()} className="max-w-[420px]">
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={Trash2} tone="expense">
           <DialogTitle>Excluir cartão</DialogTitle>
         </DialogHeader>
 
@@ -30,7 +31,7 @@ export function DeleteCardDialog({ card, deleting, onClose, onConfirm }: DeleteC
         </p>
 
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onClose} disabled={deleting}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={deleting}>
             Cancelar
           </Button>
           <Button type="button" variant="danger" loading={deleting} onClick={onConfirm}>

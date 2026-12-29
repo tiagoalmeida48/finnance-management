@@ -1,31 +1,7 @@
-import { Link, useLocation } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  Wallet,
-  Tags,
-  TrendingUp,
-  CalendarCheck,
-  Users,
-  LogOut,
-  Gem,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
-import { useAuth } from '@/features/auth';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { cn } from '@/shared/utils';
-
-const navigation = [
-  { label: 'Dashboard', path: '/', icon: LayoutDashboard, adminOnly: false },
-  { label: 'Transações', path: '/transactions', icon: Wallet, adminOnly: false },
-  { label: 'Contas e Cartões', path: '/finances', icon: Wallet, adminOnly: false },
-  { label: 'Categorias', path: '/categories', icon: Tags, adminOnly: false },
-  { label: 'Acompanhamento', path: '/tracking', icon: CalendarCheck, adminOnly: false },
-  { label: 'Salário', path: '/salary', icon: TrendingUp, adminOnly: true },
-  { label: 'Usuários', path: '/users', icon: Users, adminOnly: true },
-];
-
-const tooltipClass =
-  'pointer-events-none absolute left-full top-1/2 z-50 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md border border-border-strong bg-surface-3 px-2.5 py-1.5 font-mono text-[0.7rem] uppercase tracking-wider text-text shadow-elevated group-hover:block';
+import { useSidebarLogic } from './hooks/useSidebarLogic';
+import { SidebarLink } from './SidebarLink';
 
 interface SidebarProps {
   onNavigate?: () => void;
@@ -34,15 +10,13 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate, collapsed = false, onToggleCollapse }: SidebarProps) {
-  const location = useLocation();
-  const { logout, user } = useAuth();
-  const isProfileActive = location.pathname === '/profile';
+  const { search, setSearch, pinned, groups, toggleGroup, isActive, isEmpty } = useSidebarLogic();
 
   return (
-    <div
+    <aside
       className={cn(
-        'relative flex h-full flex-col border-r border-border bg-surface/80 backdrop-blur-xl transition-[width] duration-200',
-        collapsed ? 'w-[4.75rem]' : 'w-60',
+        'flex h-full flex-col border-r border-border bg-surface transition-[width] duration-200',
+        collapsed ? 'w-[72px]' : 'w-[248px]',
       )}
     >
       {onToggleCollapse && (
@@ -50,120 +24,88 @@ export function Sidebar({ onNavigate, collapsed = false, onToggleCollapse }: Sid
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
-          title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-          className="absolute right-0 top-7 z-30 flex h-7 w-7 translate-x-1/2 items-center justify-center rounded-full border border-border-strong bg-surface-3 text-text-muted shadow-card transition-colors hover:border-primary/50 hover:text-primary"
+          title={collapsed ? 'Expandir menu' : undefined}
+          className={cn(
+            'mx-2.5 mt-2.5 flex items-center gap-[11px] rounded-md py-2 text-[13px] font-medium text-text-nav transition-colors hover:bg-surface-2',
+            collapsed ? 'justify-center' : 'px-2.5',
+          )}
         >
-          {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          <ChevronLeft
+            size={18}
+            strokeWidth={1.75}
+            className={cn('text-text-muted transition-transform', collapsed && 'rotate-180')}
+          />
+          {!collapsed && <span>Recolher</span>}
         </button>
       )}
 
-      <div className={cn('flex items-center py-5', collapsed ? 'justify-center px-2' : 'gap-3 px-4')}>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-soft to-primary text-bg shadow-glow">
-          <Gem size={18} strokeWidth={2.4} />
+      {!collapsed && (
+        <div className="relative mx-2.5 mb-1 mt-2">
+          <Search
+            size={15}
+            aria-hidden
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-hint"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Buscar no menu"
+            aria-label="Buscar no menu"
+            className="h-ctl-md w-full rounded-md border border-border-strong bg-surface-2 pl-8 pr-2.5 text-small text-text transition duration-150 placeholder:text-text-hint focus:border-primary focus:shadow-focus focus:outline-none"
+          />
         </div>
-        {!collapsed && (
-          <h1 className="text-lg font-bold tracking-tight text-gradient-gold">Finnance</h1>
-        )}
-      </div>
+      )}
 
-      <nav className={cn('flex-1 pb-4', collapsed ? 'overflow-visible px-2' : 'overflow-y-auto px-3')}>
-        {!collapsed && (
-          <p className="mono-label px-3 pb-2 text-[10px] text-text-muted/60">Menu</p>
+      <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-3">
+        {pinned.length > 0 && (
+          <div className="mb-2 flex flex-col gap-0.5 border-b border-border pb-2">
+            {pinned.map((item) => (
+              <SidebarLink
+                key={item.path}
+                item={item}
+                active={isActive(item)}
+                collapsed={collapsed}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </div>
         )}
-        <div className="space-y-0.5">
-          {navigation
-            .filter((item) => !item.adminOnly || user?.isAdmin)
-            .map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <Link
+
+        {groups.map((group) => (
+          <div key={group.label} className="flex flex-col gap-0.5">
+            {!collapsed && (
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.label)}
+                aria-expanded={group.isOpen}
+                className="label-caps mb-0.5 mt-1 flex w-full items-center gap-1.5 rounded-md px-[11px] py-1.5 text-left text-text-hint transition-colors hover:bg-surface-2"
+              >
+                <ChevronRight
+                  size={12}
+                  className={cn('-ml-0.5 transition-transform', group.isOpen && 'rotate-90')}
+                />
+                {group.label}
+                <span className="nums ml-auto">{group.items.length}</span>
+              </button>
+            )}
+            {(group.isOpen || collapsed) &&
+              group.items.map((item) => (
+                <SidebarLink
                   key={item.path}
-                  to={item.path}
-                  onClick={onNavigate}
-                  className={cn(
-                    'group relative flex items-center rounded-md py-2 transition-all',
-                    collapsed ? 'justify-center px-0' : 'gap-3 px-3',
-                    isActive
-                      ? 'bg-gradient-to-r from-primary/12 to-transparent text-primary'
-                      : 'text-text-muted hover:bg-surface-2 hover:text-text',
-                  )}
-                >
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-primary" />
-                  )}
-                  <Icon
-                    size={17}
-                    strokeWidth={isActive ? 2.2 : 1.75}
-                    className="shrink-0 transition-colors"
-                  />
-                  {!collapsed && (
-                    <span className="font-mono text-[0.72rem] uppercase tracking-wider">
-                      {item.label}
-                    </span>
-                  )}
-                  {collapsed && <span className={tooltipClass}>{item.label}</span>}
-                </Link>
-              );
-            })}
-        </div>
-      </nav>
+                  item={item}
+                  active={isActive(item)}
+                  collapsed={collapsed}
+                  onNavigate={onNavigate}
+                />
+              ))}
+          </div>
+        ))}
 
-      <div className={cn('space-y-2 border-t border-border', collapsed ? 'p-2' : 'p-3')}>
-        {collapsed ? (
-          <Link
-            to="/profile"
-            onClick={onNavigate}
-            aria-label="Perfil"
-            className={cn(
-              'group relative flex justify-center rounded-xl py-1 transition-colors',
-              isProfileActive ? 'text-primary' : 'text-text-muted hover:text-text',
-            )}
-          >
-            <div
-              className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-primary-soft to-primary text-sm font-bold text-bg transition-shadow',
-                isProfileActive ? 'shadow-glow' : 'group-hover:shadow-glow',
-              )}
-            >
-              {(user?.fullName ?? '?').trim().charAt(0).toUpperCase()}
-            </div>
-            <span className={tooltipClass}>{user?.fullName} — Perfil</span>
-          </Link>
-        ) : (
-          <Link
-            to="/profile"
-            onClick={onNavigate}
-            className={cn(
-              'flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors',
-              isProfileActive
-                ? 'border-primary/40 bg-primary/10'
-                : 'border-border bg-surface-2/60 hover:border-border-strong hover:bg-surface-2',
-            )}
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-soft to-primary text-sm font-bold text-bg">
-              {(user?.fullName ?? '?').trim().charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-text">{user?.fullName}</p>
-              <p className="mono-label text-[10px] text-text-muted">
-                {user?.isAdmin ? 'Admin' : 'Usuário'}
-              </p>
-            </div>
-          </Link>
+        {isEmpty && (
+          <p className="py-6 text-center text-small text-text-muted">Nenhum item encontrado.</p>
         )}
-        <button
-          onClick={logout}
-          className={cn(
-            'group relative flex w-full items-center rounded-md py-2 font-mono text-[0.72rem] uppercase tracking-wider text-text-muted transition-colors hover:bg-expense/10 hover:text-expense',
-            collapsed ? 'justify-center px-0' : 'gap-3 px-3',
-          )}
-        >
-          <LogOut size={17} strokeWidth={1.75} className="shrink-0" />
-          {!collapsed && <span>Sair</span>}
-          {collapsed && <span className={tooltipClass}>Sair</span>}
-        </button>
-      </div>
-    </div>
+      </nav>
+    </aside>
   );
 }

@@ -1,4 +1,4 @@
-import { CheckCircle2, Layers, Repeat } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, Layers, Repeat } from 'lucide-react';
 import {
   Button,
   Checkbox,
@@ -24,18 +24,21 @@ interface TransactionFormModalProps {
 }
 
 const typeTabs = [
-  { value: TransactionTypeId.EXPENSE, label: 'Despesa', active: 'bg-expense/15 text-expense' },
-  { value: TransactionTypeId.INCOME, label: 'Receita', active: 'bg-income/15 text-income' },
-  { value: TransactionTypeId.TRANSFER, label: 'Transferência', active: 'bg-surface-3 text-text' },
+  { value: TransactionTypeId.EXPENSE, label: 'Despesa', active: 'bg-expense-soft text-expense' },
+  { value: TransactionTypeId.INCOME, label: 'Receita', active: 'bg-income-soft text-income' },
+  {
+    value: TransactionTypeId.TRANSFER,
+    label: 'Transferência',
+    active: 'bg-transfer-soft text-transfer',
+  },
 ];
 
-const labelClass = 'font-mono text-[0.65rem] uppercase tracking-wider text-text-muted';
-const sectionClass = 'border-t border-border pt-3 font-mono text-[0.65rem] uppercase tracking-wider text-text-muted';
+const sectionClass = 'label-caps border-t border-border pt-4 text-text-hint';
 const toggleBoxClass =
-  'flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-text';
+  'flex items-center justify-between gap-2 rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-text';
 
 const fieldError = (message?: string) =>
-  message ? <p className="mt-1 text-xs text-expense">{message}</p> : null;
+  message ? <p className="mt-1 text-small text-expense">{message}</p> : null;
 
 function submitLabel(editing: boolean, transactionType: number): string {
   if (editing) return 'Salvar';
@@ -71,22 +74,22 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
     <Dialog
       open={open}
       onOpenChange={(value) => (value ? undefined : onClose())}
-      className="max-w-2xl"
+      className="max-w-[680px]"
     >
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={ArrowLeftRight}>
           <DialogTitle>{editing ? 'Editar Transação' : 'Nova Transação'}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-surface-2 p-1">
+          <div className="grid grid-cols-3 gap-1 rounded-md border border-border bg-surface-2 p-1">
             {typeTabs.map((tab) => (
               <button
                 key={tab.value}
                 type="button"
                 onClick={() => setType(tab.value)}
                 className={cn(
-                  'rounded-md px-3 py-1.5 text-sm font-medium transition-all',
+                  'rounded-sm px-3 py-1 text-small font-semibold transition-colors',
                   transactionType === tab.value ? tab.active : 'text-text-muted hover:text-text',
                 )}
               >
@@ -97,9 +100,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <Label htmlFor="description" className={labelClass}>
-                Descrição *
-              </Label>
+              <Label htmlFor="description">Descrição *</Label>
               <Input
                 id="description"
                 placeholder="Ex.: Mercado, salário, aluguel"
@@ -108,9 +109,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
               {fieldError(errors.description?.message)}
             </div>
             <div>
-              <Label htmlFor="amount" className={labelClass}>
-                Valor total *
-              </Label>
+              <Label htmlFor="amount">Valor total *</Label>
               <div className="relative">
                 <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-text-muted">
                   R$
@@ -132,23 +131,27 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
           {isTransfer ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <Label htmlFor="account" className={labelClass}>
-                  Conta de origem *
-                </Label>
-                <SelectMenu id="account" placeholder="Selecione" options={accountOptions} {...bind('account')} />
+                <Label htmlFor="account">Conta de origem *</Label>
+                <SelectMenu
+                  id="account"
+                  placeholder="Selecione"
+                  options={accountOptions}
+                  {...bind('account')}
+                />
                 {fieldError(errors.account?.message)}
               </div>
               <div>
-                <Label htmlFor="toAccount" className={labelClass}>
-                  Conta de destino *
-                </Label>
-                <SelectMenu id="toAccount" placeholder="Selecione" options={accountOptions} {...bind('toAccount')} />
+                <Label htmlFor="toAccount">Conta de destino *</Label>
+                <SelectMenu
+                  id="toAccount"
+                  placeholder="Selecione"
+                  options={accountOptions}
+                  {...bind('toAccount')}
+                />
                 {fieldError(errors.toAccount?.message)}
               </div>
               <div>
-                <Label htmlFor="paymentDate" className={labelClass}>
-                  Data *
-                </Label>
+                <Label htmlFor="paymentDate">Data *</Label>
                 <Input id="paymentDate" type="date" {...register('paymentDate')} />
                 {fieldError(errors.paymentDate?.message)}
               </div>
@@ -158,9 +161,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
               <p className={sectionClass}>Pagamento</p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="paymentMethod" className={labelClass}>
-                    Forma de pagamento
-                  </Label>
+                  <Label htmlFor="paymentMethod">Forma de pagamento</Label>
                   <SelectMenu
                     id="paymentMethod"
                     placeholder="Não informado"
@@ -169,9 +170,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
                   />
                 </div>
                 <div>
-                  <Label htmlFor="category" className={labelClass}>
-                    Categoria
-                  </Label>
+                  <Label htmlFor="category">Categoria</Label>
                   <SelectMenu
                     id="category"
                     placeholder="Sem categoria"
@@ -183,9 +182,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="account" className={labelClass}>
-                    Conta *
-                  </Label>
+                  <Label htmlFor="account">Conta *</Label>
                   <SelectMenu
                     id="account"
                     placeholder="Nenhuma"
@@ -195,9 +192,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
                   {fieldError(errors.account?.message)}
                 </div>
                 <div>
-                  <Label htmlFor="card" className={labelClass}>
-                    Cartão
-                  </Label>
+                  <Label htmlFor="card">Cartão</Label>
                   <SelectMenu
                     id="card"
                     placeholder={isCreditMethod ? 'Nenhum' : 'Só para crédito'}
@@ -209,9 +204,7 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
               </div>
 
               <div>
-                <Label htmlFor="paymentDate" className={labelClass}>
-                  {isCard ? 'Data da compra *' : 'Data *'}
-                </Label>
+                <Label htmlFor="paymentDate">{isCard ? 'Data da compra *' : 'Data *'}</Label>
                 <Input id="paymentDate" type="date" {...register('paymentDate')} />
                 {fieldError(errors.paymentDate?.message)}
               </div>
@@ -253,22 +246,23 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
 
           {!editing && !isTransfer && isInstallment ? (
             <div>
-              <Label htmlFor="totalInstallments" className={labelClass}>
-                Número de parcelas
-              </Label>
-              <Input id="totalInstallments" type="number" min="2" {...register('totalInstallments')} />
+              <Label htmlFor="totalInstallments">Número de parcelas</Label>
+              <Input
+                id="totalInstallments"
+                type="number"
+                min="2"
+                {...register('totalInstallments')}
+              />
               {fieldError(errors.totalInstallments?.message)}
               {installmentPreview ? (
-                <p className="mt-1 text-xs text-primary">{installmentPreview}</p>
+                <p className="mt-1 text-small text-text-muted">{installmentPreview}</p>
               ) : null}
             </div>
           ) : null}
 
           {!editing && !isTransfer && isFixed ? (
             <div>
-              <Label htmlFor="repeatCount" className={labelClass}>
-                Repetições
-              </Label>
+              <Label htmlFor="repeatCount">Repetições</Label>
               <Input id="repeatCount" type="number" min="2" {...register('repeatCount')} />
               {fieldError(errors.repeatCount?.message)}
             </div>
@@ -277,19 +271,19 @@ export function TransactionFormModal({ open, editing, onClose }: TransactionForm
           {isGroupEditing ? (
             <label className="flex items-center gap-2 text-sm text-text">
               <Checkbox {...register('replicateToGroup')} />
-              {isRecurringGroup ? 'Replicar deste mês em diante' : 'Replicar para todas as parcelas'}
+              {isRecurringGroup
+                ? 'Replicar deste mês em diante'
+                : 'Replicar para todas as parcelas'}
             </label>
           ) : null}
 
           <div>
-            <Label htmlFor="notes" className={labelClass}>
-              Observações
-            </Label>
+            <Label htmlFor="notes">Observações</Label>
             <Input id="notes" {...register('notes')} />
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
             <Button type="submit" loading={isPending}>

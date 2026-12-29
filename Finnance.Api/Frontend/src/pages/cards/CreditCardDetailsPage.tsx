@@ -46,7 +46,7 @@ export function CreditCardDetailsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-4">
       <CardDetailHeader
         card={card}
         stats={stats}

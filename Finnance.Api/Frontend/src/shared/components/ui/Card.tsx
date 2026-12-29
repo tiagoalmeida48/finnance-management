@@ -7,7 +7,7 @@ export function Card({ className, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-surface-gradient p-4 shadow-card',
+        'min-w-0 overflow-clip rounded-lg border border-border bg-surface shadow-e1',
         className,
       )}
       {...props}
@@ -16,19 +16,30 @@ export function Card({ className, ...props }: CardProps) {
 }
 
 export function CardHeader({ className, ...props }: CardProps) {
-  return <div className={cn('mb-4 pb-4 border-b border-border', className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function CardTitle({ className, ...props }: CardProps) {
-  return <h2 className={cn('text-lg font-semibold text-text', className)} {...props} />;
+  return <h2 className={cn('text-h3 text-text', className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: CardProps) {
-  return <div className={cn('', className)} {...props} />;
+  return <div className={cn('p-4', className)} {...props} />;
 }
 
 export function CardFooter({ className, ...props }: CardProps) {
   return (
-    <div className={cn('mt-4 pt-4 border-t border-border flex gap-2', className)} {...props} />
+    <div
+      className={cn('flex flex-wrap items-center gap-2 border-t border-border px-4 py-3', className)}
+      {...props}
+    />
   );
 }

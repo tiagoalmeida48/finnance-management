@@ -2,20 +2,24 @@ import type { HTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/shared/utils';
 
-const badgeVariants = cva('inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[0.65rem] font-medium uppercase tracking-wider', {
-  variants: {
-    variant: {
-      default: 'bg-surface text-text',
-      income: 'bg-income/20 text-income',
-      expense: 'bg-expense/20 text-expense',
-      transfer: 'bg-transfer/20 text-transfer',
-      primary: 'bg-primary/20 text-primary',
+const badgeVariants = cva(
+  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold leading-[15px]',
+  {
+    variants: {
+      variant: {
+        default: 'bg-neutral-soft text-neutral',
+        income: 'bg-income-soft text-income',
+        expense: 'bg-expense-soft text-expense',
+        transfer: 'bg-transfer-soft text-transfer',
+        warning: 'bg-warning-soft text-warning',
+        primary: 'bg-primary-soft text-primary-text',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
     },
   },
-  defaultVariants: {
-    variant: 'default',
-  },
-});
+);
 
 interface BadgeProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
 

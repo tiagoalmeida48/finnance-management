@@ -11,6 +11,7 @@ import {
   SelectMenu,
   entityOptionIcon,
 } from '@/shared/components/ui';
+import { todayInputValue } from '@/shared/utils';
 import { useAccountsLookup } from '../hooks/useLookups';
 
 interface TransactionsBatchBarProps {
@@ -22,8 +23,6 @@ interface TransactionsBatchBarProps {
   onChangeDay: (day: number) => void;
   onClear: () => void;
 }
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 export function TransactionsBatchBar({
   selectedCount,
@@ -38,7 +37,7 @@ export function TransactionsBatchBar({
   const [payOpen, setPayOpen] = useState(false);
   const [dayOpen, setDayOpen] = useState(false);
   const [account, setAccount] = useState(0);
-  const [paymentDate, setPaymentDate] = useState(today());
+  const [paymentDate, setPaymentDate] = useState(todayInputValue);
   const [day, setDay] = useState(1);
 
   const accountOptions = (accounts.data ?? []).map((a) => ({
@@ -50,7 +49,7 @@ export function TransactionsBatchBar({
   if (selectedCount === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-2 px-4 py-3">
+    <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-4 py-3 shadow-e2">
       <span className="text-sm font-semibold text-text">{selectedCount} selecionada(s)</span>
       {disablePayment ? (
         <span className="text-xs text-text-muted">
@@ -103,7 +102,7 @@ export function TransactionsBatchBar({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setPayOpen(false)}>
+            <Button variant="outline" onClick={() => setPayOpen(false)}>
               Cancelar
             </Button>
             <Button
@@ -137,7 +136,7 @@ export function TransactionsBatchBar({
             />
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDayOpen(false)}>
+            <Button variant="outline" onClick={() => setDayOpen(false)}>
               Cancelar
             </Button>
             <Button

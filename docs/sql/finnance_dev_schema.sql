@@ -427,31 +427,6 @@ create index idx_recurring_group_user on
     public.recurring_group
     using btree ("user");
 
-create table settings_salary (
-                                 settings_salary int8 generated always as identity( increment by 1 minvalue 1 maxvalue 9223372036854775807 start 1 cache 1 no cycle) not null,
-                                 "user" int8 not null,
-                                 date_start date not null,
-                                 date_end date not null,
-                                 hourly_rate numeric(15, 2) null,
-                                 base_salary numeric(15, 2) null,
-                                 inss_discount_percentage numeric(15, 2) null,
-                                 admin_fee_percentage numeric(15, 2) null,
-                                 active bool not null,
-                                 created timestamptz not null,
-                                 updated timestamptz not null,
-                                 constraint chk_settings_salary_percent check ((((inss_discount_percentage is null)
-                                     or ((inss_discount_percentage >= (0)::numeric)
-                                         and (inss_discount_percentage <= (100)::numeric)))
-                                     and ((admin_fee_percentage is null)
-                                         or ((admin_fee_percentage >= (0)::numeric)
-                                             and (admin_fee_percentage <= (100)::numeric))))),
-                                 constraint pk_settings_salary primary key (settings_salary),
-                                 constraint uq_settings_salary_period unique ("user",
-                                                                              date_start,
-                                                                              date_end),
-                                 constraint fk_settings_salary_user foreign key ("user") references "user"("user")
-);
-
 create table "subscription" (
                                 "subscription" int8 generated always as identity( increment by 1 minvalue 1 maxvalue 9223372036854775807 start 1 cache 1 no cycle) not null,
                                 "user" int8 not null,

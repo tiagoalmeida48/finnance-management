@@ -26,6 +26,7 @@ public partial class TransactionService
                     ItemType = "fixed",
                     Name = t.Description,
                     Total = t.Amount ?? 0,
+                    Remaining = t.Paid ? 0 : t.Amount ?? 0,
                     IsPaid = t.Paid,
                     Account = t.Account
                 }));
@@ -41,6 +42,7 @@ public partial class TransactionService
                         ItemType = "card",
                         Name = $"Fatura {card?.Name ?? "Cartão"}",
                         Total = i.TotalAmount,
+                        Remaining = i.TotalAmount - i.PaidAmount,
                         IsPaid = i.InvoiceStatus == Constants.InvoiceStatusId.PAID,
                         Account = card?.BankAccount
                     };

@@ -65,8 +65,7 @@ public class UserRepository : BaseRepository<UserEntity, UserMod>, IUserReposito
               'credit_cards', (SELECT COALESCE(json_agg(c), '[]'::json) FROM credit_card c WHERE c."user" = @user),
               'categories', (SELECT COALESCE(json_agg(c), '[]'::json) FROM category c WHERE c."user" = @user),
               'transactions', (SELECT COALESCE(json_agg(t), '[]'::json) FROM "transaction" t WHERE t."user" = @user),
-              'credit_card_invoices', (SELECT COALESCE(json_agg(i), '[]'::json) FROM credit_card_invoice i WHERE i."user" = @user),
-              'salary_settings', (SELECT COALESCE(json_agg(s), '[]'::json) FROM settings_salary s WHERE s."user" = @user)
+              'credit_card_invoices', (SELECT COALESCE(json_agg(i), '[]'::json) FROM credit_card_invoice i WHERE i."user" = @user)
             )::text
             """;
 

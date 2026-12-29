@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCard, useCardInvoices, useCardStats } from './useCards';
 import { useCardCycles } from './useCardCycles';
+import { INVOICES_PAGE_SIZE } from '../constants';
 import type { CreditCardInvoice, StatementCycle } from '../types/cards.types';
-
-const INVOICES_PAGE_SIZE = 12;
 
 function currentYear(): number {
   return new Date().getFullYear();

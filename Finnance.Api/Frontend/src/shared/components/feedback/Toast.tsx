@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { cn } from '@/shared/utils';
 
 export type ToastVariant = 'success' | 'error' | 'info';
@@ -15,6 +16,18 @@ interface ToastItemProps {
   onRemove: (id: string) => void;
 }
 
+const icons = {
+  success: CircleCheck,
+  error: CircleAlert,
+  info: Info,
+};
+
+const colors = {
+  success: 'bg-income',
+  error: 'bg-expense',
+  info: 'bg-transfer',
+};
+
 function ToastItem({ toast, onRemove }: ToastItemProps) {
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -24,20 +37,26 @@ function ToastItem({ toast, onRemove }: ToastItemProps) {
     return () => clearTimeout(timer);
   }, [toast.id, onRemove]);
 
-  const colors = {
-    success: 'bg-income/20 text-income border border-income/30',
-    error: 'bg-expense/20 text-expense border border-expense/30',
-    info: 'bg-transfer/20 text-transfer border border-transfer/30',
-  };
+  const Icon = icons[toast.variant];
 
   return (
     <div
+      role="status"
       className={cn(
-        'px-4 py-3 rounded-md text-sm font-medium animate-toast-in',
+        'animate-toast-in flex min-h-16 items-center gap-2.5 rounded-xs py-2 pl-3.5 pr-2 text-white shadow-e2',
         colors[toast.variant],
       )}
     >
-      {toast.message}
+      <Icon size={20} className="shrink-0" aria-hidden />
+      <span className="flex-1">{toast.message}</span>
+      <button
+        type="button"
+        onClick={() => onRemove(toast.id)}
+        aria-label="Fechar aviso"
+        className="self-start p-0.5 opacity-70 transition-opacity hover:opacity-100"
+      >
+        <X size={16} />
+      </button>
     </div>
   );
 }
@@ -49,7 +68,7 @@ interface ToastContainerProps {
 
 export function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
   return createPortal(
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col gap-2">
+    <div className="fixed right-4 top-4 z-toast flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-4">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onRemove={onRemove} />
       ))}

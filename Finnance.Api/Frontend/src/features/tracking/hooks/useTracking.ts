@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/shared/components/feedback';
 import { trackingService } from '../services/trackingService';
+import type { PayItemInput } from '../types/tracking.types';
 
 export const trackingKeys = {
   all: ['tracking'] as const,
@@ -39,18 +40,9 @@ export function useTrackingPayMutations() {
 
   const onError = () => addToast('Erro ao registrar pagamento.', 'error');
 
-  const togglePaid = useMutation({
-    mutationFn: (transaction: number) => trackingService.togglePaid(transaction),
-    onSuccess: () => {
-      invalidate();
-      addToast('Pagamento registrado.', 'success');
-    },
-    onError,
-  });
-
   const pay = useMutation({
-    mutationFn: ({ id, account }: { id: number; account: number }) =>
-      trackingService.pay(id, account),
+    mutationFn: ({ id, account, paymentDate }: PayItemInput & { id: number }) =>
+      trackingService.pay(id, account, paymentDate),
     onSuccess: () => {
       invalidate();
       addToast('Pagamento registrado.', 'success');
@@ -68,5 +60,5 @@ export function useTrackingPayMutations() {
     onError,
   });
 
-  return { togglePaid, pay, payBill };
+  return { pay, payBill };
 }

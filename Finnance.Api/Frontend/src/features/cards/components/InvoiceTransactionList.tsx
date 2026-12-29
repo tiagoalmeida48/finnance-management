@@ -1,6 +1,20 @@
-import { Pencil, Trash2 } from 'lucide-react';
-import { SortableTh } from '@/shared/components/ui';
-import { formatCurrency, formatDate } from '@/shared/utils';
+import { Trash2 } from 'lucide-react';
+import {
+  Badge,
+  CardGrid,
+  ItemCard,
+  RowAction,
+  RowTitle,
+  SortableTh,
+  SortSelect,
+  Table,
+  TableHead,
+  TableRow,
+  Td,
+  Th,
+} from '@/shared/components/ui';
+import { useUiPreferences } from '@/shared/stores';
+import { formatCurrency, formatDate, onRowClick } from '@/shared/utils';
 import type { Transaction } from '../types/cards.types';
 
 interface InvoiceTransactionListProps {
@@ -12,6 +26,17 @@ interface InvoiceTransactionListProps {
   onDelete: (transaction: Transaction) => void;
 }
 
+const sortOptions = [
+  { value: 'description', label: 'Descrição' },
+  { value: 'payment_date', label: 'Data' },
+  { value: 'amount', label: 'Valor' },
+];
+
+function formatItemDate(item: Transaction): string {
+  const date = item.purchaseDate ?? item.paymentDate;
+  return date ? formatDate(date) : '—';
+}
+
 export function InvoiceTransactionList({
   transactions,
   sortField,
@@ -20,59 +45,93 @@ export function InvoiceTransactionList({
   onEdit,
   onDelete,
 }: InvoiceTransactionListProps) {
-  const direction = sortAsc ? 'asc' : 'desc';
+  const { view } = useUiPreferences();
+  const sortProps = {
+    activeKey: sortField,
+    direction: sortAsc ? 'asc' : 'desc',
+    onSort,
+  } as const;
+
+  const renderActions = (item: Transaction) => (
+    <div className="flex justify-end gap-1">
+      <RowAction
+        icon={Trash2}
+        label="Excluir lançamento"
+        tone="danger"
+        onClick={() => onDelete(item)}
+      />
+    </div>
+  );
+
+  if (view === 'cards') {
+    return (
+      <div className="space-y-3 p-3">
+        <SortSelect options={sortOptions} {...sortProps} className="justify-end" />
+        <CardGrid>
+          {transactions.map((item) => (
+            <ItemCard
+              key={item.transaction}
+              className="cursor-pointer"
+              onClick={onRowClick(() => onEdit(item))}
+            >
+              <div className="flex items-center gap-2">
+                <RowTitle
+                  className="flex-1 truncate font-medium text-text"
+                  onClick={() => onEdit(item)}
+                >
+                  {item.description || 'Lançamento'}
+                </RowTitle>
+                <span className="nums shrink-0 font-semibold text-text">
+                  {formatCurrency(item.amount ?? 0)}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="nums text-small text-text-muted">{formatItemDate(item)}</span>
+                {!item.paid ? <Badge variant="warning">Pendente</Badge> : null}
+                <div className="ml-auto">{renderActions(item)}</div>
+              </div>
+            </ItemCard>
+          ))}
+        </CardGrid>
+      </div>
+    );
+  }
 
   return (
-    <table className="w-full text-left text-sm">
-      <thead>
-        <tr className="font-mono text-[0.6rem] uppercase tracking-wider text-text-muted">
-          <SortableTh label="Descrição" sortKey="description" activeKey={sortField} direction={direction} onSort={onSort} />
-          <SortableTh label="Data" sortKey="payment_date" activeKey={sortField} direction={direction} onSort={onSort} />
-          <SortableTh label="Valor" sortKey="amount" activeKey={sortField} direction={direction} onSort={onSort} align="right" />
-          <th className="px-3 py-2" />
+    <Table>
+      <TableHead>
+        <tr>
+          <SortableTh label="Descrição" sortKey="description" {...sortProps} />
+          <SortableTh label="Data" sortKey="payment_date" {...sortProps} />
+          <SortableTh label="Valor" sortKey="amount" {...sortProps} align="right" />
+          <Th className="w-px" />
         </tr>
-      </thead>
+      </TableHead>
       <tbody>
         {transactions.map((item) => {
-          const date = item.purchaseDate ?? item.paymentDate;
           return (
-            <tr key={item.transaction} className="border-t border-border/60">
-              <td className="px-3 py-2">
-                <p className={`truncate text-text ${item.paid ? '' : 'opacity-70'}`}>
-                  {item.description || 'Lançamento'}
-                </p>
-                {!item.paid ? <span className="text-xs text-text-muted">Pendente</span> : null}
-              </td>
-              <td className="nums px-3 py-2 text-xs text-text-muted">
-                {date ? formatDate(date) : '—'}
-              </td>
-              <td className="nums px-3 py-2 text-right font-medium text-text">
-                {formatCurrency(item.amount ?? 0)}
-              </td>
-              <td className="px-3 py-2">
-                <div className="flex justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onEdit(item)}
-                    className="text-text-muted transition-colors hover:text-text"
-                    aria-label="Editar lançamento"
-                  >
-                    <Pencil size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(item)}
-                    className="text-expense transition-colors hover:brightness-125"
-                    aria-label="Excluir lançamento"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+            <TableRow
+              key={item.transaction}
+              className="cursor-pointer"
+              onClick={onRowClick(() => onEdit(item))}
+            >
+              <Td>
+                <div className="flex flex-wrap items-center gap-2">
+                  <RowTitle onClick={() => onEdit(item)}>
+                    {item.description || 'Lançamento'}
+                  </RowTitle>
+                  {!item.paid ? <Badge variant="warning">Pendente</Badge> : null}
                 </div>
-              </td>
-            </tr>
+              </Td>
+              <Td className="whitespace-nowrap text-text-soft">{formatItemDate(item)}</Td>
+              <Td className="whitespace-nowrap text-right font-semibold">
+                {formatCurrency(item.amount ?? 0)}
+              </Td>
+              <Td>{renderActions(item)}</Td>
+            </TableRow>
           );
         })}
       </tbody>
-    </table>
+    </Table>
   );
 }

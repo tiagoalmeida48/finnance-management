@@ -1,4 +1,6 @@
 export const AUTH_TOKEN_KEY = 'finnance.auth.token';
+export const UI_THEME_KEY = 'finnance.ui.theme';
+export const UI_VIEW_KEY = 'finnance.ui.view';
 
 export const TransactionTypeId = {
   INCOME: 1,

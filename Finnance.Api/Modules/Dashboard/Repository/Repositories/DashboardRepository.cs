@@ -60,6 +60,7 @@ public class DashboardRepository : BaseRepository<DashboardEntity, DashboardMod>
             FROM "transaction"
             WHERE "user" = @user AND paid = TRUE AND active = TRUE
             AND transaction_type = @income
+            AND card IS NULL
             """);
         param.Add("user", user);
         param.Add("income", Constants.TransactionTypeId.INCOME);
@@ -78,12 +79,11 @@ public class DashboardRepository : BaseRepository<DashboardEntity, DashboardMod>
             SELECT COALESCE(SUM(amount), 0)
             FROM "transaction"
             WHERE "user" = @user AND paid = TRUE AND active = TRUE
-            AND transaction_type IN (@expense, @transfer)
+            AND transaction_type = @expense
             AND card IS NULL
             """);
         param.Add("user", user);
         param.Add("expense", Constants.TransactionTypeId.EXPENSE);
-        param.Add("transfer", Constants.TransactionTypeId.TRANSFER);
         AppendPeriod(sb, param, start, end);
 
         using var con = Conn;
@@ -127,15 +127,14 @@ public class DashboardRepository : BaseRepository<DashboardEntity, DashboardMod>
 
         sb.Append("""
             SELECT to_char(payment_date, 'YYYY-MM') AS MonthKey,
-                   COALESCE(SUM(CASE WHEN transaction_type = @income THEN amount ELSE 0 END), 0) AS Income,
-                   COALESCE(SUM(CASE WHEN transaction_type IN (@expense, @transfer) AND card IS NULL THEN amount ELSE 0 END), 0) AS Expense
+                   COALESCE(SUM(CASE WHEN transaction_type = @income AND card IS NULL THEN amount ELSE 0 END), 0) AS Income,
+                   COALESCE(SUM(CASE WHEN transaction_type = @expense AND card IS NULL THEN amount ELSE 0 END), 0) AS Expense
             FROM "transaction"
             WHERE "user" = @user AND paid = TRUE AND active = TRUE AND payment_date IS NOT NULL
             """);
         param.Add("user", user);
         param.Add("income", Constants.TransactionTypeId.INCOME);
         param.Add("expense", Constants.TransactionTypeId.EXPENSE);
-        param.Add("transfer", Constants.TransactionTypeId.TRANSFER);
 
         if (card > 0)
         {
@@ -162,9 +161,11 @@ public class DashboardRepository : BaseRepository<DashboardEntity, DashboardMod>
             LEFT JOIN category c ON c.category = t.category
             WHERE t."user" = @user AND t.paid = TRUE AND t.active = TRUE
             AND t.transaction_type = @expense
+            AND NOT (t.card IS NULL AND t.description ILIKE @invoicePayment)
             """);
         param.Add("user", user);
         param.Add("expense", Constants.TransactionTypeId.EXPENSE);
+        param.Add("invoicePayment", $"{Constants.TransactionDescription.InvoicePaymentPrefix}%");
         AppendPeriod(sb, param, start, end, "t.");
         sb.Append(" GROUP BY COALESCE(c.name, 'Geral') ORDER BY Total DESC");
 

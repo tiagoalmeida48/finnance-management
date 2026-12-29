@@ -6,5 +6,7 @@ public class TransactionSummaryDto
 
     public decimal Expense { get; set; }
 
-    public decimal Pending { get; set; }
+    public decimal Payable { get; set; }
+
+    public decimal Receivable { get; set; }
 }

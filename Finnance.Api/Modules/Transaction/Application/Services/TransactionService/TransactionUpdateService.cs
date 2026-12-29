@@ -78,7 +78,7 @@ public partial class TransactionService
             Amount = current.Amount ?? 0,
             PaymentDate = current.PaymentDate,
             PurchaseDate = current.PurchaseDate,
-            Description = $"{StripSuffix(current.Description)} (copia)",
+            Description = $"{current.Description} (copia)",
             Account = current.Account,
             ToAccount = current.ToAccount,
             Card = current.Card,

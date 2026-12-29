@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { Button, IconTile } from '@/shared/components/ui';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -32,32 +33,22 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 p-6 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-expense/10">
-          <AlertTriangle className="h-8 w-8 text-expense" aria-hidden />
-        </div>
-        <div className="max-w-md space-y-2">
-          <h1 className="text-xl font-bold text-text">Algo deu errado</h1>
-          <p className="text-sm text-text-muted">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-5 p-6 text-center">
+        <IconTile icon={AlertTriangle} tone="expense" />
+        <div className="max-w-md space-y-1">
+          <h1 className="text-h2 text-text">Algo deu errado</h1>
+          <p className="text-text-muted">
             Não foi possível exibir esta tela. Tente novamente ou recarregue a página.
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={this.handleReset}
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-semibold text-bg transition-colors hover:bg-primary-hover"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden />
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Button type="button" onClick={this.handleReset}>
+            <RotateCcw size={16} aria-hidden />
             Tentar novamente
-          </button>
-          <button
-            type="button"
-            onClick={this.handleReload}
-            className="rounded-md bg-surface-2 px-4 py-2 font-semibold text-text transition-colors hover:bg-border"
-          >
+          </Button>
+          <Button type="button" variant="outline" onClick={this.handleReload}>
             Recarregar página
-          </button>
+          </Button>
         </div>
       </div>
     );

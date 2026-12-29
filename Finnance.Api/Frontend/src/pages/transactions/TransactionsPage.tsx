@@ -1,8 +1,7 @@
-import { ArrowLeftRight, Upload } from 'lucide-react';
+import { ArrowLeftRight, Plus, Trash2, Upload } from 'lucide-react';
 import {
   Button,
   Card,
-  CardContent,
   Dialog,
   DialogContent,
   DialogFooter,
@@ -15,10 +14,11 @@ import {
 import {
   TransactionFormModal,
   TransactionImportModal,
+  TransactionPayModal,
   TransactionsBatchBar,
   TransactionsFilters,
   TransactionsSummary,
-  TransactionsTable,
+  TransactionsList,
   useTransactionsPageLogic,
 } from '@/features/transactions';
 
@@ -64,6 +64,10 @@ export function TransactionsPage() {
     toggleSelectAll,
     clearSelection,
     togglePaid,
+    pendingPay,
+    cancelPay,
+    confirmPay,
+    paying,
     duplicate,
     requestDelete,
     cancelDelete,
@@ -76,77 +80,77 @@ export function TransactionsPage() {
   } = useTransactionsPageLogic();
 
   return (
-    <div className="space-y-6 pb-24">
-      <PageHeader
-        icon={ArrowLeftRight}
-        eyebrow="Movimentações"
-        title="Transações"
-        description="Acompanhe e gerencie suas receitas, despesas e transferências."
-        actions={
-          <>
-            <Button variant="outline" onClick={openImport}>
-              <Upload className="h-4 w-4" />
-              Importar CSV
-            </Button>
-            <Button onClick={openForm}>Nova transação</Button>
-          </>
-        }
-      />
-
-      <TransactionsSummary summary={summary} loading={summaryLoading} />
-
+    <div className="flex flex-col gap-4">
       <Card>
-        <CardContent className="space-y-4">
-          <TransactionsFilters
-            filter={filter}
-            viewMode={viewMode}
-            monthLabel={monthLabel}
-            onChange={updateFilter}
-            onTypeChange={setTypeFilter}
-            onStatusChange={setStatusFilter}
-            onToggleHideCards={toggleHideCards}
-            onViewChange={setViewMode}
-            onPrevMonth={prevMonth}
-            onNextMonth={nextMonth}
-          />
+        <PageHeader
+          icon={ArrowLeftRight}
+          title="Transações"
+          description="Acompanhe e gerencie suas receitas, despesas e transferências."
+          actions={
+            <>
+              <Button variant="outline" onClick={openImport}>
+                <Upload className="h-4 w-4" />
+                Importar CSV
+              </Button>
+              <Button onClick={openForm}>
+                <Plus size={16} />
+                Nova transação
+              </Button>
+            </>
+          }
+        />
 
-          {isLoading ? (
-            <div className="py-16">
-              <Spinner />
-            </div>
-          ) : isError ? (
-            <p className="py-10 text-center text-expense">
-              Não foi possível carregar os lançamentos.
-            </p>
-          ) : isEmpty ? (
-            <EmptyState
-              icon={ArrowLeftRight}
-              title="Nenhum lançamento encontrado"
-              description="Ajuste os filtros ou registre uma nova transação."
-              action={<Button onClick={openForm}>Criar transação</Button>}
-            />
-          ) : (
-            <TransactionsTable
-              items={items}
-              selectedIds={selectedIds}
-              page={page}
-              totalLines={totalLines}
-              hasNextPage={hasNextPage}
-              expandedGroups={expandedGroups}
-              onToggleGroup={toggleGroup}
-              onToggleSelect={toggleSelection}
-              onToggleSelectAll={toggleSelectAll}
-              onTogglePaid={togglePaid}
-              onEdit={openEdit}
-              onDuplicate={duplicate}
-              onDelete={requestDelete}
-              onPageChange={goToPage}
-              sortField={sortField}
-              sortAsc={sortAsc}
-              onSort={setSort}
-            />
-          )}
-        </CardContent>
+        <TransactionsFilters
+          filter={filter}
+          viewMode={viewMode}
+          monthLabel={monthLabel}
+          onChange={updateFilter}
+          onTypeChange={setTypeFilter}
+          onStatusChange={setStatusFilter}
+          onToggleHideCards={toggleHideCards}
+          onViewChange={setViewMode}
+          onPrevMonth={prevMonth}
+          onNextMonth={nextMonth}
+        />
+
+        <TransactionsSummary summary={summary} loading={summaryLoading} />
+
+        {isLoading ? (
+          <div className="py-16">
+            <Spinner />
+          </div>
+        ) : isError ? (
+          <p className="border-t border-border py-10 text-center text-expense">
+            Não foi possível carregar os lançamentos.
+          </p>
+        ) : isEmpty ? (
+          <EmptyState
+            icon={ArrowLeftRight}
+            title="Nenhum lançamento encontrado"
+            description="Ajuste os filtros ou registre uma nova transação."
+            action={<Button onClick={openForm}>Criar transação</Button>}
+          />
+        ) : (
+          <TransactionsList
+            items={items}
+            selectedIds={selectedIds}
+            page={page}
+            totalLines={totalLines}
+            hasNextPage={hasNextPage}
+            expandedGroups={expandedGroups}
+            onToggleGroup={toggleGroup}
+            onToggleSelect={toggleSelection}
+            onToggleSelectAll={toggleSelectAll}
+            onTogglePaid={togglePaid}
+            onEdit={openEdit}
+            onDuplicate={duplicate}
+            onDelete={requestDelete}
+            onPageChange={goToPage}
+            sortField={sortField}
+            sortAsc={sortAsc}
+            onSort={setSort}
+          />
+        )}
       </Card>
 
       <TransactionsBatchBar
@@ -163,12 +167,18 @@ export function TransactionsPage() {
 
       <TransactionImportModal open={importOpen} onClose={closeImport} />
 
-      <Dialog
-        open={!!pendingDelete}
-        onOpenChange={(value) => (value ? undefined : cancelDelete())}
-      >
+      {pendingPay ? (
+        <TransactionPayModal
+          transaction={pendingPay}
+          isPending={paying}
+          onClose={cancelPay}
+          onConfirm={confirmPay}
+        />
+      ) : null}
+
+      <Dialog open={!!pendingDelete} onOpenChange={(value) => (value ? undefined : cancelDelete())}>
         <DialogContent>
-          <DialogHeader>
+          <DialogHeader icon={Trash2} tone="expense">
             <DialogTitle>Excluir lançamento</DialogTitle>
           </DialogHeader>
           <p className="text-text-muted">
@@ -177,7 +187,7 @@ export function TransactionsPage() {
             não pode ser desfeita.
           </p>
           <DialogFooter>
-            <Button variant="ghost" onClick={cancelDelete} disabled={deleting}>
+            <Button variant="outline" onClick={cancelDelete} disabled={deleting}>
               Cancelar
             </Button>
             <Button variant="danger" onClick={confirmDelete} loading={deleting}>

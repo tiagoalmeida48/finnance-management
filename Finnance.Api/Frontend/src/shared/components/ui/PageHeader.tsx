@@ -1,31 +1,37 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { cn } from '@/shared/utils';
 
 interface PageHeaderProps {
   icon?: LucideIcon;
-  eyebrow?: string;
   title: string;
   description?: string;
   actions?: ReactNode;
+  variant?: 'section' | 'plain';
 }
 
-export function PageHeader({ icon: Icon, eyebrow, title, description, actions }: PageHeaderProps) {
+export function PageHeader({
+  icon: Icon,
+  title,
+  description,
+  actions,
+  variant = 'section',
+}: PageHeaderProps) {
   return (
-    <header>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+    <header
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-4',
+        variant === 'section' && 'border-b border-border px-4 py-4 sm:px-6',
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-3.5">
+        {Icon && <Icon size={28} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden />}
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-primary">
-            {Icon && <Icon size={14} strokeWidth={2.1} />}
-            <span className="mono-label text-[11px]">{eyebrow ?? 'Finnance'}</span>
-          </div>
-          <h1 className="mt-2.5 text-[32px] font-semibold leading-[1.02] text-text sm:text-[38px]">
-            {title}
-          </h1>
-          {description && <p className="mt-2.5 max-w-2xl text-sm text-text-muted">{description}</p>}
+          <h1 className="text-balance text-h1 text-text">{title}</h1>
+          {description && <p className="mt-0.5 text-pretty text-text-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2 pb-1.5">{actions}</div>}
       </div>
-      <div className="hairline-gold mt-5 w-full" />
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

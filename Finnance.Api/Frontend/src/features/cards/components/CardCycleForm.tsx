@@ -1,3 +1,4 @@
+import { CalendarRange } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -22,7 +23,7 @@ export function CardCycleForm({ logic }: CardCycleFormProps) {
   return (
     <Dialog open={mode !== null} onOpenChange={(value) => !value && closeForm()}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={CalendarRange}>
           <DialogTitle>{isEdit ? 'Editar vigência' : 'Nova vigência'}</DialogTitle>
         </DialogHeader>
 
@@ -89,11 +90,11 @@ export function CardCycleForm({ logic }: CardCycleFormProps) {
             />
           </div>
 
-          {error ? <p className="text-sm text-expense">{error}</p> : null}
+          {error ? <p className="text-small text-expense">{error}</p> : null}
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={closeForm} disabled={isMutating}>
+          <Button variant="outline" onClick={closeForm} disabled={isMutating}>
             Cancelar
           </Button>
           <Button onClick={submit} loading={isMutating}>

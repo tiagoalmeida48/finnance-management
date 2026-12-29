@@ -10,49 +10,40 @@ interface MonthlyTrackingItemListProps {
 export function MonthlyTrackingItemList({ items, onSelectItem }: MonthlyTrackingItemListProps) {
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border py-2 text-center text-sm text-text-muted">
+      <p className="rounded-md bg-surface-2 py-4 text-center text-small text-text-muted">
         Nenhum lançamento neste mês.
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="-mx-1 flex flex-col border-t border-border pt-2">
       {items.map((item) => {
+        const Icon = item.itemType === 'card' ? CreditCard : Wallet;
         return (
-          <div
+          <button
             key={`${item.itemType}-${item.id}`}
+            type="button"
             onClick={() => onSelectItem(item)}
-            className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-1 py-1 transition-colors hover:bg-surface-2"
+            className="flex w-full items-center gap-2 rounded-sm px-1 py-1 text-left transition-colors hover:bg-surface-2"
           >
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <div className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-md border border-border bg-surface">
-                {item.itemType === 'card' ? (
-                  <CreditCard size={11} className="text-text-muted" />
-                ) : (
-                  <Wallet size={11} className="text-text-muted" />
-                )}
-              </div>
-              <span
-                className={`truncate text-sm font-medium ${
-                  item.isPaid ? 'text-text-muted line-through' : 'text-text'
-                }`}
-              >
-                {item.name}
-              </span>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <span className="text-[11px] font-bold text-text-muted">
-                {formatCurrency(item.total)}
-              </span>
-              {item.isPaid ? (
-                <CheckCircle2 size={15} className="text-income" />
-              ) : (
-                <Clock3 size={15} className="text-primary opacity-80" />
-              )}
-            </div>
-          </div>
+            <Icon size={16} strokeWidth={1.75} className="shrink-0 text-text-muted" />
+            <span
+              className={`min-w-0 flex-1 truncate font-medium ${
+                item.isPaid ? 'text-text-muted' : 'text-text'
+              }`}
+            >
+              {item.name}
+            </span>
+            <span className="nums shrink-0 text-small font-semibold text-text-soft">
+              {formatCurrency(item.total)}
+            </span>
+            {item.isPaid ? (
+              <CheckCircle2 size={16} className="shrink-0 text-income" aria-label="Pago" />
+            ) : (
+              <Clock3 size={16} className="shrink-0 text-warning" aria-label="Pendente" />
+            )}
+          </button>
         );
       })}
     </div>

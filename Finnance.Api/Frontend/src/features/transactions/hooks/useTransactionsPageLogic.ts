@@ -4,6 +4,7 @@ import {
   useTransactionsSummary,
   useTransactionMutations,
 } from './useTransactions';
+import { useTransactionPayment } from './useTransactionPayment';
 import type {
   Transaction,
   TransactionFilter,
@@ -88,6 +89,7 @@ export function useTransactionsPageLogic() {
   const listQuery = useTransactionsGroupedList(filter);
   const summaryQuery = useTransactionsSummary(filter);
   const mutations = useTransactionMutations();
+  const payment = useTransactionPayment(mutations);
 
   const items = useMemo(() => listQuery.data?.items ?? [], [listQuery.data]);
   const transactions = useMemo(() => flattenItems(items), [items]);
@@ -185,10 +187,6 @@ export function useTransactionsPageLogic() {
 
   const clearSelection = () => setSelectedIds([]);
 
-  const togglePaid = (transaction: Transaction) => {
-    mutations.togglePaid.mutate(transaction.transaction);
-  };
-
   const duplicate = (transaction: Transaction) => {
     mutations.duplicate.mutate(transaction.transaction);
   };
@@ -278,7 +276,7 @@ export function useTransactionsPageLogic() {
     toggleSelection,
     toggleSelectAll,
     clearSelection,
-    togglePaid,
+    ...payment,
     duplicate,
     requestDelete: setPendingDelete,
     cancelDelete: () => setPendingDelete(null),

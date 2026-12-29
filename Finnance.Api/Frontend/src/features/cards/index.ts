@@ -16,6 +16,7 @@ export {
   useCardStats,
   useBankAccountsLookup,
   useCardInvoices,
+  useInvoicesByYears,
   useCreateCard,
   useUpdateCard,
   useDeleteCard,

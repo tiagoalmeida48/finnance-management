@@ -4,6 +4,7 @@ export interface TrackingItem {
   id: number;
   name: string;
   total: number;
+  remaining: number;
   isPaid: boolean;
   itemType: TrackingItemType;
   account: number | null;
@@ -20,5 +21,6 @@ export interface MonthlyTrackingData {
 }
 
 export interface PayItemInput {
-  account: number | null;
+  account: number;
+  paymentDate: string;
 }

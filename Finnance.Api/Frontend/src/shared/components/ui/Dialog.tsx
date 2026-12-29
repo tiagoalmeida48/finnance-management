@@ -1,6 +1,8 @@
-import { useEffect, useRef, type HTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, type HTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
+import { X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/shared/utils';
+import { IconTile } from './IconTile';
 
 interface DialogProps {
   open: boolean;
@@ -9,9 +11,9 @@ interface DialogProps {
   className?: string;
 }
 
-export function Dialog({ open, onOpenChange, children, className }: DialogProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
+const DialogCloseContext = createContext<() => void>(() => undefined);
 
+export function Dialog({ open, onOpenChange, children, className }: DialogProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && open) {
@@ -34,7 +36,7 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
 
   return createPortal(
     <div
-      className="animate-overlay-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="animate-overlay-in fixed inset-0 z-modal flex items-center justify-center bg-scrim p-5"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onOpenChange(false);
@@ -42,13 +44,16 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
       }}
     >
       <div
-        ref={contentRef}
+        role="dialog"
+        aria-modal="true"
         className={cn(
-          'animate-dialog-in w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border-strong bg-surface-gradient shadow-elevated',
+          'animate-pop max-h-full w-full max-w-[520px] overflow-y-auto rounded-lg border border-border bg-surface text-text shadow-e3',
           className,
         )}
       >
-        {children}
+        <DialogCloseContext.Provider value={() => onOpenChange(false)}>
+          {children}
+        </DialogCloseContext.Provider>
       </div>
     </div>,
     document.body,
@@ -58,19 +63,45 @@ export function Dialog({ open, onOpenChange, children, className }: DialogProps)
 interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {}
 
 export function DialogContent({ className, ...props }: DialogContentProps) {
-  return <div className={cn('p-5', className)} {...props} />;
+  return <div className={cn('px-[22px] pb-5 pt-[22px]', className)} {...props} />;
 }
 
-export function DialogHeader({ className, ...props }: DialogContentProps) {
-  return <div className={cn('mb-4 pb-3 border-b border-border', className)} {...props} />;
+interface DialogHeaderProps extends DialogContentProps {
+  icon?: LucideIcon;
+  tone?: 'primary' | 'expense';
+}
+
+export function DialogHeader({
+  className,
+  icon,
+  tone = 'primary',
+  children,
+  ...props
+}: DialogHeaderProps) {
+  const onClose = useContext(DialogCloseContext);
+
+  return (
+    <div className={cn('mb-5 flex items-center gap-3.5', className)} {...props}>
+      {icon && <IconTile icon={icon} tone={tone} />}
+      <div className="min-w-0 flex-1">{children}</div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Fechar"
+        className="flex h-9 w-9 shrink-0 items-center justify-center self-start rounded-md text-text-hint transition-colors hover:bg-surface-2 hover:text-text"
+      >
+        <X size={18} />
+      </button>
+    </div>
+  );
 }
 
 export function DialogTitle({ className, ...props }: DialogContentProps) {
-  return <h2 className={cn('text-lg font-bold text-text', className)} {...props} />;
+  return <h2 className={cn('text-dialog text-text', className)} {...props} />;
 }
 
 export function DialogFooter({ className, ...props }: DialogContentProps) {
   return (
-    <div className={cn('mt-5 pt-3 border-t border-border flex gap-2 justify-end', className)} {...props} />
+    <div className={cn('mt-5 flex flex-wrap items-center justify-end gap-2.5', className)} {...props} />
   );
 }

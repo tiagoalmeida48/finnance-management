@@ -1,5 +1,6 @@
-import { Tags } from 'lucide-react';
+import { Plus, Tags } from 'lucide-react';
 import {
+  Alert,
   Button,
   Card,
   CardContent,
@@ -9,7 +10,7 @@ import {
   Spinner,
 } from '@/shared/components/ui';
 import {
-  CategoryCard,
+  CategoriesList,
   CategoryFormModal,
   DeleteCategoryDialog,
   useCategoriesPageLogic,
@@ -17,7 +18,7 @@ import {
 
 export function CategoriesPage() {
   const {
-    categories,
+    groups,
     hasCategories,
     typeFilter,
     setTypeFilter,
@@ -40,69 +41,64 @@ export function CategoriesPage() {
   } = useCategoriesPageLogic();
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={Tags}
-        eyebrow="Organização"
-        title="Categorias"
-        description="Organize suas receitas e despesas por categoria."
-        actions={<Button onClick={openCreate}>Nova categoria</Button>}
-      />
+    <>
+      <Card>
+        <PageHeader
+          icon={Tags}
+          title="Categorias"
+          description="Organize suas receitas e despesas por categoria."
+          actions={
+            <Button onClick={openCreate}>
+              <Plus size={16} />
+              Nova categoria
+            </Button>
+          }
+        />
 
-      {isLoading ? (
-        <div className="py-16">
-          <Spinner />
-        </div>
-      ) : isError ? (
-        <Card>
-          <CardContent>
-            <p className="text-expense">Não foi possível carregar as categorias.</p>
-          </CardContent>
-        </Card>
-      ) : isEmpty ? (
-        <Card>
-          <CardContent>
+        <CardContent className="p-4">
+          {isLoading ? (
+            <div className="py-16">
+              <Spinner />
+            </div>
+          ) : isError ? (
+            <Alert variant="error">Não foi possível carregar as categorias.</Alert>
+          ) : isEmpty ? (
             <EmptyState
               icon={Tags}
               title="Nenhuma categoria cadastrada"
               description="Crie sua primeira categoria para começar a organizar suas finanças."
               action={<Button onClick={openCreate}>Criar categoria</Button>}
             />
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {hasCategories && (
-            <SegmentedControl
-              value={typeFilter}
-              onChange={setTypeFilter}
-              options={[
-                { value: 'all', label: 'Todas' },
-                { value: 'income', label: 'Receitas' },
-                { value: 'expense', label: 'Despesas' },
-              ]}
-            />
-          )}
-
-          {categories.length === 0 ? (
-            <p className="py-10 text-center text-sm text-text-muted">
-              Nenhuma categoria neste filtro.
-            </p>
           ) : (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {categories.map((category) => (
-                <CategoryCard
-                  key={category.category}
-                  category={category}
+            <div className="space-y-4">
+              {hasCategories && (
+                <SegmentedControl
+                  value={typeFilter}
+                  onChange={setTypeFilter}
+                  options={[
+                    { value: 'all', label: 'Todas' },
+                    { value: 'income', label: 'Receitas' },
+                    { value: 'expense', label: 'Despesas' },
+                  ]}
+                />
+              )}
+
+              {groups.length === 0 ? (
+                <p className="py-10 text-center text-small text-text-muted">
+                  Nenhuma categoria neste filtro.
+                </p>
+              ) : (
+                <CategoriesList
+                  groups={groups}
                   onEdit={openEdit}
                   onDelete={requestDelete}
                   onToggleActive={toggleActive}
                 />
-              ))}
+              )}
             </div>
           )}
-        </div>
-      )}
+        </CardContent>
+      </Card>
 
       <CategoryFormModal
         open={formOpen}
@@ -118,6 +114,6 @@ export function CategoriesPage() {
         onClose={cancelDelete}
         onConfirm={confirmDelete}
       />
-    </div>
+    </>
   );
 }

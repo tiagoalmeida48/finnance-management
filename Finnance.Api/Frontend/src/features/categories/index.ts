@@ -1,4 +1,4 @@
-export { CategoryCard } from './components/CategoryCard';
+export { CategoriesList } from './components/CategoriesList';
 export { CategoryFormModal } from './components/CategoryFormModal';
 export { DeleteCategoryDialog } from './components/DeleteCategoryDialog';
 export {

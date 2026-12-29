@@ -83,7 +83,9 @@ export function useProfilePageLogic() {
   });
 
   return {
+    fullName: user?.fullName ?? '',
     email: user?.email ?? '',
+    isAdmin: user?.isAdmin ?? false,
     isReady: !!user,
     personalForm,
     passwordForm,

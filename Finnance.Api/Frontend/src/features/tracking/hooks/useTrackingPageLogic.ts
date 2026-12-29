@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { addMonths, eachMonthOfInterval, endOfYear, format, startOfYear } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { MonthlyTrackingData, TrackingItemType } from '../types/tracking.types';
+import { useExpandedMonths } from './useExpandedMonths';
 import { useTrackingMonthly } from './useTracking';
 
 export function useTrackingPageLogic() {
@@ -33,6 +34,7 @@ export function useTrackingPageLogic() {
           id: item.id,
           name: item.name,
           total: item.total,
+          remaining: item.remaining ?? (item.isPaid ? 0 : item.total),
           isPaid: item.isPaid,
           itemType: item.itemType as TrackingItemType,
           account: item.account ?? null,
@@ -45,11 +47,14 @@ export function useTrackingPageLogic() {
     });
   }, [months, monthly]);
 
+  const expansion = useExpandedMonths(monthlyData);
+
   return {
     currentYear,
     goToPreviousYear,
     goToNextYear,
     isLoading,
     monthlyData,
+    expansion,
   };
 }

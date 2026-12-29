@@ -12,7 +12,6 @@ using Finnance.Api.Modules.Transaction.Application.Interfaces;
 using Finnance.Api.Modules.Transaction.Domain.Entities;
 using Finnance.Api.Modules.Transaction.Domain.Interfaces;
 using Finnance.Api.Shared.Utils;
-using System.Text.RegularExpressions;
 
 namespace Finnance.Api.Modules.Transaction.Application.Services;
 
@@ -25,8 +24,6 @@ public partial class TransactionService(ITransactionRepository transactionReposi
                                         ICategoryService categoryService)
     : BaseService<TransactionEntity>(transactionRepository), ITransactionService
 {
-    private static readonly Regex InstallmentSuffix = new(@"\s*\(\s*\d+\s*/\s*\d+\s*\)\s*$", RegexOptions.IgnoreCase);
-
     public (long Id, long? GroupId) CreateTransaction(TransactionCreateDto input, long userId)
     {
         ValidateCreateInput(input, userId);
@@ -53,7 +50,6 @@ public partial class TransactionService(ITransactionRepository transactionReposi
         var group = new InstallmentGroupEntity { TotalInstallments = total };
         var groupId = installmentGroupService.Create(group, userId);
 
-        var baseDescription = StripSuffix(input.Description);
         var affected = new HashSet<long>();
         var entities = new List<TransactionEntity>();
 
@@ -63,7 +59,6 @@ public partial class TransactionService(ITransactionRepository transactionReposi
             entity.Amount = ResolveInstallmentAmount(input, i, total);
             entity.PaymentDate = AddMonths(input.PaymentDate, i - 1);
             entity.PurchaseDate = AddMonths(input.PurchaseDate, i - 1);
-            entity.Description = baseDescription;
             entity.Paid = false;
             entity.Fixed = false;
             entity.InstallmentGroup = groupId;
@@ -179,10 +174,5 @@ public partial class TransactionService(ITransactionRepository transactionReposi
     private static DateTime? AddMonths(DateTime? date, int months)
     {
         return date?.AddMonths(months);
-    }
-
-    private static string StripSuffix(string description)
-    {
-        return description == null ? null : InstallmentSuffix.Replace(description, string.Empty);
     }
 }

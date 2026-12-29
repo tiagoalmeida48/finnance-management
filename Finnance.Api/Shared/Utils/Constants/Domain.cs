@@ -72,6 +72,11 @@ public static partial class Constants
         public const long ERROR = 4;
     }
 
+    public static class TransactionDescription
+    {
+        public const string InvoicePaymentPrefix = "Pgto Fatura";
+    }
+
     public static class GroupType
     {
         public const string Installment = "installment";

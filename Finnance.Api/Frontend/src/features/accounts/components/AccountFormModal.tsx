@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Landmark } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -91,7 +92,7 @@ export function AccountFormModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={Landmark}>
           <DialogTitle>{isEditing ? 'Editar conta' : 'Nova conta'}</DialogTitle>
         </DialogHeader>
 
@@ -102,7 +103,7 @@ export function AccountFormModal({
           <div className="sm:col-span-2">
             <Label htmlFor="account-name">Nome</Label>
             <Input id="account-name" className="w-full" placeholder="Ex.: Conta corrente" {...register('name')} />
-            {errors.name && <p className="text-expense text-xs mt-1">{errors.name.message}</p>}
+            {errors.name && <p className="mt-1 text-small text-expense">{errors.name.message}</p>}
           </div>
 
           <div>
@@ -124,7 +125,7 @@ export function AccountFormModal({
               )}
             />
             {errors.accountType && (
-              <p className="text-expense text-xs mt-1">{errors.accountType.message}</p>
+              <p className="mt-1 text-small text-expense">{errors.accountType.message}</p>
             )}
           </div>
 
@@ -133,7 +134,7 @@ export function AccountFormModal({
             <input
               id="account-color"
               type="color"
-              className="h-9 w-full rounded-lg border border-border bg-bg/60 p-1"
+              className="h-ctl-lg w-full cursor-pointer rounded-md border border-border-strong bg-surface p-1"
               {...register('color')}
             />
           </div>
@@ -157,7 +158,7 @@ export function AccountFormModal({
 
           <div className="sm:col-span-2">
             <Label>Ícone</Label>
-            <div className="grid max-h-44 grid-cols-8 gap-2 overflow-y-auto rounded-md border border-border bg-surface-2/30 p-2">
+            <div className="grid max-h-44 grid-cols-6 gap-2 overflow-y-auto rounded-md border border-border-strong bg-surface-2 p-2 sm:grid-cols-10">
               {ACCOUNT_ICONS.map((icon) => (
                 <button
                   key={icon}
@@ -167,7 +168,7 @@ export function AccountFormModal({
                   className={
                     'flex h-9 w-9 items-center justify-center rounded-md border text-text-muted transition-colors ' +
                     (selectedIcon === icon
-                      ? 'border-primary bg-primary/10 text-text'
+                      ? 'border-primary bg-primary-soft text-primary-text'
                       : 'border-border bg-surface hover:bg-surface-2')
                   }
                 >
@@ -183,7 +184,7 @@ export function AccountFormModal({
           </div>
 
           <DialogFooter className="sm:col-span-2">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
             <Button type="submit" loading={submitting}>

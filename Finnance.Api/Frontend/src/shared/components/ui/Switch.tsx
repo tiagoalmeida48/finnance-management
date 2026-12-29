@@ -13,10 +13,10 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
         ref={ref}
         type="checkbox"
         role="switch"
-        className="peer h-full w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-2 transition-colors duration-200 checked:border-primary checked:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-50"
+        className="peer h-full w-full cursor-pointer appearance-none rounded-full border border-border-strong bg-surface-3 transition-colors duration-200 checked:border-primary checked:bg-primary focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-55"
         {...props}
       />
-      <span className="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-text-muted shadow-soft transition-transform duration-200 peer-checked:translate-x-4 peer-checked:bg-bg" />
+      <span className="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-text-hint shadow-e1 transition-transform duration-200 peer-checked:translate-x-4 peer-checked:bg-on-primary" />
     </span>
   );
 });

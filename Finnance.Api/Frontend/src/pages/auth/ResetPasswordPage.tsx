@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Lock } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { authService } from '@/features/auth/services/authService';
 import { useToast } from '@/shared/components/feedback';
@@ -50,7 +51,7 @@ export function ResetPasswordPage() {
       <AuthShell title="Link inválido">
         <p className="text-sm text-text-muted">
           O link de redefinição é inválido. Solicite um novo em{' '}
-          <Link to="/forgot-password" className="text-primary hover:underline">
+          <Link to="/forgot-password" className="text-primary-text hover:underline">
             esqueci minha senha
           </Link>
           .
@@ -62,10 +63,18 @@ export function ResetPasswordPage() {
   return (
     <AuthShell title="Nova senha" subtitle="Defina sua nova senha de acesso.">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="space-y-1.5">
+        <div>
           <Label htmlFor="password">Nova senha</Label>
-          <Input id="password" type="password" placeholder="••••••••" {...register('password')} />
-          {errors.password && <p className="text-sm text-expense">{errors.password.message}</p>}
+          <Input
+            id="password"
+            type="password"
+            icon={Lock}
+            placeholder="••••••••"
+            {...register('password')}
+          />
+          {errors.password && (
+            <p className="mt-1 text-small text-expense">{errors.password.message}</p>
+          )}
         </div>
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           Redefinir senha

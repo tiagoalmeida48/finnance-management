@@ -73,6 +73,9 @@ export const cyclesService = {
 };
 
 export const invoicesService = {
+  listByYear: (year: number): Promise<CreditCardInvoice[]> =>
+    apiClient.get<CreditCardInvoice[]>('/credit-card-invoice/list', { year }),
+
   getByCard: (card: number, year: number, limit: number, offset: number): Promise<InvoiceListResult> =>
     apiClient.get<InvoiceListResult>('/credit-card-invoice/get-by-card', { card, year, limit, offset }),
 

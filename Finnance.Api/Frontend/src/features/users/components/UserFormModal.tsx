@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { UserRound } from 'lucide-react';
 import {
   Button,
   Checkbox,
@@ -69,7 +70,12 @@ export function UserFormModal({
   useEffect(() => {
     if (!open) return;
     if (user) {
-      reset({ fullName: user.fullName ?? '', email: user.email, password: '', isAdmin: user.isAdmin });
+      reset({
+        fullName: user.fullName ?? '',
+        email: user.email,
+        password: '',
+        isAdmin: user.isAdmin,
+      });
     } else {
       reset(emptyValues);
     }
@@ -78,7 +84,7 @@ export function UserFormModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={UserRound}>
           <DialogTitle>{isEditing ? 'Editar usuário' : 'Novo usuário'}</DialogTitle>
         </DialogHeader>
 
@@ -94,7 +100,7 @@ export function UserFormModal({
           <div>
             <Label htmlFor="user-email">E-mail</Label>
             <Input id="user-email" type="email" className="w-full" {...register('email')} />
-            {errors.email && <p className="text-expense text-xs mt-1">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-small text-expense">{errors.email.message}</p>}
           </div>
 
           {!isEditing && (
@@ -107,7 +113,7 @@ export function UserFormModal({
                 {...register('password')}
               />
               {errors.password && (
-                <p className="text-expense text-xs mt-1">{errors.password.message}</p>
+                <p className="mt-1 text-small text-expense">{errors.password.message}</p>
               )}
             </div>
           )}
@@ -120,7 +126,7 @@ export function UserFormModal({
           </div>
 
           <DialogFooter className="sm:col-span-2">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
             <Button type="submit" loading={submitting}>

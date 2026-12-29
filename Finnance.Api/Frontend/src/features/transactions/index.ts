@@ -1,11 +1,12 @@
 export { TransactionFormModal } from './components/TransactionFormModal';
 export { TransactionImportModal } from './components/TransactionImportModal';
+export { TransactionPayModal } from './components/TransactionPayModal';
 export { TransactionRow } from './components/TransactionRow';
 export { TransactionGroupRow } from './components/TransactionGroupRow';
 export { TransactionsBatchBar } from './components/TransactionsBatchBar';
 export { TransactionsFilters } from './components/TransactionsFilters';
 export { TransactionsSummary } from './components/TransactionsSummary';
-export { TransactionsTable } from './components/TransactionsTable';
+export { TransactionsList } from './components/TransactionsList';
 export {
   transactionTypeBadge,
   transactionTypeLabel,

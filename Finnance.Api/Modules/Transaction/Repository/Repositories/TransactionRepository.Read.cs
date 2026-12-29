@@ -142,7 +142,7 @@ public partial class TransactionRepository
         return MapToEntity(model);
     }
 
-    public (decimal Income, decimal Expense, decimal Pending) GetSummary(long user, TransactionQuery query)
+    public (decimal Income, decimal Expense, decimal Payable, decimal Receivable) GetSummary(long user, TransactionQuery query)
     {
         var sb = new StringBuilder();
         var param = new DynamicParameters();
@@ -150,13 +150,14 @@ public partial class TransactionRepository
         param.Add("user", user);
         param.Add("income", Constants.TransactionTypeId.INCOME);
         param.Add("expense", Constants.TransactionTypeId.EXPENSE);
-        param.Add("transfer", Constants.TransactionTypeId.TRANSFER);
+        param.Add("includeCard", IncludesCardPurchases(query));
 
         sb.Append("""
             SELECT
-                COALESCE(SUM(CASE WHEN transaction_type = @income THEN amount ELSE 0 END), 0) AS income,
-                COALESCE(SUM(CASE WHEN transaction_type IN (@expense, @transfer) THEN amount ELSE 0 END), 0) AS expense,
-                COALESCE(SUM(CASE WHEN paid = FALSE THEN amount ELSE 0 END), 0) AS pending
+                COALESCE(SUM(amount) FILTER (WHERE transaction_type = @income AND ((card IS NULL AND paid = TRUE) OR (card IS NOT NULL AND @includeCard))), 0) AS income,
+                COALESCE(SUM(amount) FILTER (WHERE transaction_type = @expense AND ((card IS NULL AND paid = TRUE) OR (card IS NOT NULL AND @includeCard))), 0) AS expense,
+                COALESCE(SUM(CASE WHEN transaction_type = @expense THEN amount WHEN transaction_type = @income AND card IS NOT NULL THEN -amount ELSE 0 END) FILTER (WHERE paid = FALSE), 0) AS payable,
+                COALESCE(SUM(amount) FILTER (WHERE transaction_type = @income AND card IS NULL AND paid = FALSE), 0) AS receivable
             FROM "transaction"
             WHERE "user" = @user AND active = TRUE
             """);
@@ -168,7 +169,18 @@ public partial class TransactionRepository
 
         using var con = Conn;
         var row = con.QuerySingle<TransactionSummaryMod>(sb.ToString(), param);
-        return (row.Income, row.Expense, row.Pending);
+        return (row.Income, row.Expense, row.Payable, row.Receivable);
+    }
+
+    private static bool IncludesCardPurchases(TransactionQuery query)
+    {
+        return query.Card > 0
+            || query.Invoice > 0
+            || query.Category > 0
+            || query.PaymentMethod > 0
+            || query.OnlyCreditCards
+            || query.OnlyInstallments
+            || !string.IsNullOrWhiteSpace(query.Search);
     }
 
     private static readonly HashSet<string> SortableColumns = new(StringComparer.OrdinalIgnoreCase)
@@ -183,8 +195,10 @@ public partial class TransactionRepository
             : "payment_date";
     }
 
-    private static void AppendReadFilters(StringBuilder sb, DynamicParameters param, TransactionQuery query)
+    private void AppendReadFilters(StringBuilder sb, DynamicParameters param, TransactionQuery query)
     {
+        var periodDate = $"COALESCE((SELECT i.due_date FROM credit_card_invoice i WHERE i.credit_card_invoice = invoice{GetTenantClause("i")}), payment_date)";
+
         if (query.Account > 0)
         {
             param.Add("account", query.Account);
@@ -242,13 +256,13 @@ public partial class TransactionRepository
         if (query.StartDate.HasValue)
         {
             param.Add("startDate", query.StartDate.Value.Date);
-            sb.Append("AND payment_date >= @startDate ");
+            sb.Append($"AND {periodDate} >= @startDate ");
         }
 
         if (query.EndDate.HasValue)
         {
             param.Add("endDate", query.EndDate.Value.Date);
-            sb.Append("AND payment_date <= @endDate ");
+            sb.Append($"AND {periodDate} <= @endDate ");
         }
 
         if (query.IsPaid.HasValue)

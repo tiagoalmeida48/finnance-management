@@ -9,9 +9,10 @@ import {
   DialogTitle,
   Input,
   Label,
+  RowTitle,
   Spinner,
 } from '@/shared/components/ui';
-import { formatDate } from '@/shared/utils';
+import { formatDate, onRowClick } from '@/shared/utils';
 import { useCardCyclesLogic } from '../hooks/useCardCyclesLogic';
 import { useReprocessInvoices } from '../hooks/useCardCycles';
 import { CardCycleForm } from './CardCycleForm';
@@ -41,23 +42,18 @@ export function CardCyclesModal({
     <>
       <Dialog open={open && logic.mode === null} onOpenChange={(value) => !value && onClose()}>
         <DialogContent>
-          <DialogHeader>
-            <div className="flex items-center gap-2">
-              <CalendarRange size={18} className="text-primary" />
-              <div>
-                <DialogTitle>Ciclos de faturamento</DialogTitle>
-                <p className="text-xs text-text-muted">{cardName}</p>
-              </div>
-            </div>
+          <DialogHeader icon={CalendarRange}>
+            <DialogTitle>Ciclos de faturamento</DialogTitle>
+            <p className="text-small text-text-muted">{cardName}</p>
           </DialogHeader>
 
           <div className="mb-3 flex items-center justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setReprocessOpen(true)}>
-              <RefreshCw size={14} className="mr-1" />
+              <RefreshCw size={14} />
               Reprocessar faturas
             </Button>
             <Button variant="outline" size="sm" onClick={logic.openCreate}>
-              <Plus size={14} className="mr-1" />
+              <Plus size={14} />
               Nova vigência
             </Button>
           </div>
@@ -84,7 +80,7 @@ export function CardCyclesModal({
           )}
 
           <DialogFooter>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="outline" onClick={onClose}>
               Fechar
             </Button>
           </DialogFooter>
@@ -106,7 +102,7 @@ export function CardCyclesModal({
             Esta ação não pode ser desfeita.
           </p>
           <DialogFooter>
-            <Button variant="ghost" onClick={logic.cancelDelete} disabled={logic.isDeleting}>
+            <Button variant="outline" onClick={logic.cancelDelete} disabled={logic.isDeleting}>
               Cancelar
             </Button>
             <Button variant="danger" onClick={logic.confirmDelete} loading={logic.isDeleting}>
@@ -133,22 +129,22 @@ function CycleRow({
   onDelete: (cycle: StatementCycle) => void;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-md border border-border bg-surface-2 p-3">
+    <div
+      className="flex cursor-pointer items-center justify-between rounded-md border border-border bg-surface p-3 transition-colors hover:border-border-strong"
+      onClick={onRowClick(() => onEdit(cycle))}
+    >
       <div>
-        <p className="text-sm font-semibold text-text">
+        <RowTitle className="text-sm font-semibold text-text" onClick={() => onEdit(cycle)}>
           {formatDate(cycle.dateStart)}
           {cycle.dateEnd ? ` — ${formatDate(cycle.dateEnd)}` : ' — vigente'}
-        </p>
-        <p className="text-xs text-text-muted">
+        </RowTitle>
+        <p className="text-small text-text-muted">
           Fechamento dia {cycle.closingDay} · Vencimento dia {cycle.dueDay}
           {cycle.active ? ' · ativa' : ''}
         </p>
       </div>
       <div className="flex items-center gap-1">
-        <Button variant="outline" size="sm" onClick={() => onEdit(cycle)}>
-          Editar
-        </Button>
-        <Button variant="ghost" size="sm" className="text-expense" onClick={() => onDelete(cycle)}>
+        <Button variant="ghost" size="sm" className="text-expense hover:bg-expense-soft hover:text-expense" onClick={() => onDelete(cycle)}>
           Excluir
         </Button>
       </div>
@@ -185,7 +181,7 @@ function ReprocessDialog({ card, onClose }: { card: number; onClose: () => void 
           />
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={reprocess.isPending}>
+          <Button variant="outline" onClick={onClose} disabled={reprocess.isPending}>
             Cancelar
           </Button>
           <Button onClick={handleSubmit} loading={reprocess.isPending} disabled={!fromDate}>

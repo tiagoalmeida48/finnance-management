@@ -20,6 +20,7 @@ export interface DashboardChartPoint {
   name: string;
   receita: number;
   despesa: number;
+  resultado: number;
   cumulativeNet: number | null;
 }
 
@@ -31,7 +32,8 @@ export interface DashboardCategoryRow {
 export interface DashboardCategoryPoint {
   name: string;
   value: number;
-  fill?: string;
+  fill: string;
+  icon?: string;
 }
 
 export interface DashboardPeriod {

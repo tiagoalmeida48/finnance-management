@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { IconTile } from './IconTile';
 
 interface EmptyStateProps {
   icon: LucideIcon;
@@ -8,16 +9,14 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
-export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/20">
-        <Icon size={28} />
-      </div>
-      <div className="space-y-1.5">
-        <p className="text-base font-semibold text-text">{title}</p>
+    <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
+      <IconTile icon={icon} />
+      <div>
+        <p className="font-semibold text-text">{title}</p>
         {description && (
-          <p className="mx-auto max-w-sm text-sm text-text-muted">{description}</p>
+          <p className="mx-auto mt-1 max-w-sm text-small text-text-muted">{description}</p>
         )}
       </div>
       {action && <div className="pt-1">{action}</div>}

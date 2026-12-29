@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ReceiptText } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -11,7 +12,7 @@ import {
   SelectMenu,
   entityOptionIcon,
 } from '@/shared/components/ui';
-import { formatCurrency } from '@/shared/utils';
+import { formatCurrency, todayInputValue } from '@/shared/utils';
 import { useBankAccountsLookup } from '../hooks/useCards';
 import type { CreditCardInvoice } from '../types/cards.types';
 
@@ -30,9 +31,8 @@ export function PayBillModal({
   onClose,
   onConfirm,
 }: PayBillModalProps) {
-  const today = new Date().toISOString().slice(0, 10);
   const { data: accounts, isLoading } = useBankAccountsLookup();
-  const [paymentDate, setPaymentDate] = useState(today);
+  const [paymentDate, setPaymentDate] = useState(todayInputValue);
   const [accountId, setAccountId] = useState(defaultAccount ? String(defaultAccount) : '');
 
   const handleConfirm = () => {
@@ -43,17 +43,25 @@ export function PayBillModal({
   return (
     <Dialog open onOpenChange={(value) => (value ? undefined : onClose())}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={ReceiptText}>
           <DialogTitle>Pagar fatura {invoice.monthKey}</DialogTitle>
         </DialogHeader>
 
-        <div className="mb-4 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2">
-          <p className="text-sm text-text-muted">Valor total da fatura</p>
-          <p className="text-lg font-bold text-text">{formatCurrency(invoice.totalAmount)}</p>
+        <div className="mb-4 rounded-md border border-border bg-surface-2 px-4 py-3">
+          <p className="text-sm text-text-muted">Valor a pagar</p>
+          <p className="nums font-display text-h2 font-semibold text-text">
+            {formatCurrency(invoice.totalAmount - invoice.paidAmount)}
+          </p>
+          {invoice.paidAmount > 0 ? (
+            <p className="nums text-small text-text-muted">
+              Total da fatura {formatCurrency(invoice.totalAmount)}, já pago{' '}
+              {formatCurrency(invoice.paidAmount)}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col">
             <Label htmlFor="paybill-date">Data de pagamento</Label>
             <Input
               id="paybill-date"
@@ -63,7 +71,7 @@ export function PayBillModal({
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col">
             <Label htmlFor="paybill-account">Conta de débito</Label>
             <SelectMenu
               id="paybill-account"
@@ -79,14 +87,14 @@ export function PayBillModal({
             />
           </div>
 
-          <p className="text-xs text-text-muted">
+          <p className="text-small text-text-muted">
             As transações em aberto desta fatura serão marcadas como pagas e debitadas da conta
             escolhida.
           </p>
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={isPending}>
+          <Button variant="outline" onClick={onClose} disabled={isPending}>
             Cancelar
           </Button>
           <Button onClick={handleConfirm} loading={isPending} disabled={!paymentDate || !accountId}>

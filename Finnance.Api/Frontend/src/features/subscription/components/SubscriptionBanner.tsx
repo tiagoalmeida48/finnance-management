@@ -21,16 +21,16 @@ export function SubscriptionBanner({ kind, status }: SubscriptionBannerProps) {
         : 'Assinatura cancelada. Seu acesso será encerrado em breve.';
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2">
-      <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-surface-2 px-4 py-3 shadow-2xl">
-        <AlertTriangle size={18} className="shrink-0 text-primary" />
+    <div className="fixed bottom-4 left-1/2 z-sticky w-[calc(100%-2rem)] max-w-xl -translate-x-1/2">
+      <div className="flex items-center gap-3 rounded-md border border-border bg-warning-soft px-4 py-3 shadow-e2">
+        <AlertTriangle size={20} className="shrink-0 text-warning" />
         <p className="flex-1 text-sm text-text">{message}</p>
         {status.checkoutUrl && (
           <a
             href={status.checkoutUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 text-sm font-medium text-primary hover:underline"
+            className="shrink-0 text-small font-semibold text-primary-text hover:text-primary-hover"
           >
             {kind === 'late' ? 'Regularizar' : 'Reativar'}
           </a>

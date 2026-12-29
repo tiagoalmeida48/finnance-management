@@ -54,7 +54,7 @@ src/
 3. **Máx. 300 linhas/arquivo** — quebre em subcomponentes/hooks.
 4. **Strings pt-BR inline** com acentuação correta. **Não** há i18n/`messages`.
 5. **Forms**: React Hook Form + Zod (`zodResolver`), schema junto da feature.
-6. **Componentes compartilhados**: use `@/shared/components/ui` (`Button`, `Card`, `Dialog`, `Input`, `Label`, `Badge`, `Spinner`) e `@/shared/components/feedback` (toast). Não recrie primitivos.
+6. **Componentes compartilhados**: use `@/shared/components/ui` (`Button`, `Card`, `Dialog`, `Input`, `Label`, `Badge`, `Spinner`, `PageHeader`, `StatCard`, `Table`, `Pagination`, `CardGrid`, `ItemCard`, `RowAction`, `RowTitle`, `SortSelect`, `SummaryStrip`, `Chip`, `Alert`, `IconTile`, `PeriodStepper`) e `@/shared/components/feedback` (toast). Não recrie primitivos. **Edição em listagens**: não há botão de editar; a linha/card inteiro abre a edição com `onRowClick` (`@/shared/utils`) e o nome usa `RowTitle`, para funcionar pelo teclado.
 7. **Imports por alias** `@/...`.
 8. **Rotas**: adicione em `app/AppRouter.tsx` (lazy, dentro de `ProtectedRoute`; `AdminRoute` se admin-only) e o item em `layouts/Sidebar.tsx`.
 
@@ -62,7 +62,8 @@ src/
 
 - **Servidor**: React Query (queryKeys estáveis por feature, `invalidateQueries` no sucesso).
 - **Auth**: `@/features/auth` (`AuthProvider`, `useAuth`) sobre o Bearer/sessionStorage.
-- **UI**: Zustand (mínimo).
+- **UI**: Zustand (mínimo). Tema e visualização (`table` ou `cards`) em `@/shared/stores` (`useUiPreferences`); o tema é aplicado antes do render por `public/theme-init.js`. Toda listagem nova precisa das duas visualizações, com `Table` e com `CardGrid`/`ItemCard`.
+- **Cores**: tokens claro/escuro em `src/styles/tokens.css`, expostos ao Tailwind em `src/index.css`. Nunca escreva cor fixa no componente; em gráficos use `var(--...)`. Novo tamanho de texto, sombra ou espaçamento no `@theme` também entra em `shared/utils/cn.ts`.
 - **Notificações**: toast em `@/shared/components/feedback`.
 
 ## 6. Histórico da migração

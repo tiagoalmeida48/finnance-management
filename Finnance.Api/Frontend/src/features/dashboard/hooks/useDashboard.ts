@@ -33,6 +33,6 @@ export function useDashboardCategories(period: DashboardPeriod) {
 export function useDashboardRecent() {
   return useQuery({
     queryKey: dashboardKeys.recent,
-    queryFn: () => dashboardService.getRecentTransactions(6),
+    queryFn: () => dashboardService.getRecentTransactions(8),
   });
 }

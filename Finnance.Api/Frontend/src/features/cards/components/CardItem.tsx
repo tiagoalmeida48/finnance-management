@@ -17,10 +17,10 @@ export function CardItem({ card, stats, onView, onEdit, onDelete, onToggleActive
   const usage = stats?.usage ?? 0;
   const limit = stats?.creditLimit ?? card.creditLimit;
   const available = stats?.availableLimit ?? Math.max(limit - usage, 0);
-  const accent = card.color || 'var(--color-primary)';
+  const accent = card.color || 'var(--primary)';
 
   return (
-    <Card className="flex flex-col gap-3 transition-colors hover:border-primary/40">
+    <Card className="flex flex-col gap-3 p-4 transition-colors hover:border-border-strong">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <span
@@ -29,13 +29,13 @@ export function CardItem({ card, stats, onView, onEdit, onDelete, onToggleActive
             aria-hidden
           />
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-bold text-text">{card.name}</h3>
+            <h3 className="truncate text-h3 text-text">{card.name}</h3>
             <p className="text-xs text-text-muted">
               Limite <span className="nums text-text">{formatCurrency(limit)}</span>
             </p>
           </div>
         </div>
-        <Badge variant={card.active ? 'income' : 'expense'}>
+        <Badge variant={card.active ? 'income' : 'default'}>
           {card.active ? 'Ativo' : 'Inativo'}
         </Badge>
       </div>
@@ -44,11 +44,11 @@ export function CardItem({ card, stats, onView, onEdit, onDelete, onToggleActive
 
       <dl className="grid grid-cols-2 gap-3">
         <div>
-          <dt className="mono-label text-[10px] text-text-muted">Em uso</dt>
+          <dt className="label-caps text-text-muted">Em uso</dt>
           <dd className="nums mt-0.5 font-semibold text-expense">{formatCurrency(usage)}</dd>
         </div>
         <div>
-          <dt className="mono-label text-[10px] text-text-muted">Disponível</dt>
+          <dt className="label-caps text-text-muted">Disponível</dt>
           <dd className="nums mt-0.5 font-semibold text-income">{formatCurrency(available)}</dd>
         </div>
       </dl>
@@ -59,7 +59,7 @@ export function CardItem({ card, stats, onView, onEdit, onDelete, onToggleActive
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="row"
           aria-label={card.active ? 'Desativar cartão' : 'Ativar cartão'}
           title={card.active ? 'Desativar' : 'Ativar'}
           onClick={() => onToggleActive(card)}
@@ -68,7 +68,7 @@ export function CardItem({ card, stats, onView, onEdit, onDelete, onToggleActive
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="row"
           aria-label="Editar cartão"
           onClick={() => onEdit(card)}
         >
@@ -76,9 +76,9 @@ export function CardItem({ card, stats, onView, onEdit, onDelete, onToggleActive
         </Button>
         <Button
           variant="ghost"
-          size="sm"
+          size="row"
           aria-label="Excluir cartão"
-          className="text-expense hover:text-expense hover:brightness-125"
+          className="text-expense hover:bg-expense-soft hover:text-expense"
           onClick={() => onDelete(card)}
         >
           <Trash2 className="h-4 w-4" />

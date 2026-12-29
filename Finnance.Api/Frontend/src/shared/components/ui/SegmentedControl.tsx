@@ -20,17 +20,18 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   return (
     <div
-      className={cn('inline-flex rounded-lg border border-border bg-surface-2 p-1', className)}
+      className={cn('inline-flex flex-wrap gap-1 rounded-md border border-border bg-surface-2 p-1', className)}
     >
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
+          aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'rounded-md px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-all',
+            'rounded-sm px-3 py-1 text-small font-semibold transition-colors duration-150',
             value === option.value
-              ? 'bg-gradient-to-b from-primary-soft to-primary text-bg shadow-soft'
+              ? 'bg-surface text-primary-text shadow-e1'
               : 'text-text-muted hover:text-text',
           )}
         >

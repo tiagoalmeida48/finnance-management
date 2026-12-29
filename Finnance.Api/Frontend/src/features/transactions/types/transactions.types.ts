@@ -26,7 +26,8 @@ export interface Transaction {
 export interface TransactionSummary {
   income: number;
   expense: number;
-  pending: number;
+  payable: number;
+  receivable: number;
 }
 
 export interface TransactionGroup {

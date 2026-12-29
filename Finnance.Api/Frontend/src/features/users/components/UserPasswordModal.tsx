@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { KeyRound } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -54,7 +55,7 @@ export function UserPasswordModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={KeyRound}>
           <DialogTitle>Redefinir senha</DialogTitle>
         </DialogHeader>
 
@@ -68,12 +69,12 @@ export function UserPasswordModal({
               {...register('password')}
             />
             {errors.password && (
-              <p className="text-expense text-sm mt-1">{errors.password.message}</p>
+              <p className="mt-1 text-small text-expense">{errors.password.message}</p>
             )}
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
             <Button type="submit" loading={submitting}>

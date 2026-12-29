@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react';
 import {
   Button,
   Dialog,
@@ -22,9 +23,9 @@ export function DeleteCategoryDialog({
   onConfirm,
 }: DeleteCategoryDialogProps) {
   return (
-    <Dialog open={!!category} onOpenChange={(value) => (value ? undefined : onClose())}>
+    <Dialog open={!!category} onOpenChange={(value) => (value ? undefined : onClose())} className="max-w-[420px]">
       <DialogContent>
-        <DialogHeader>
+        <DialogHeader icon={Trash2} tone="expense">
           <DialogTitle>Excluir categoria</DialogTitle>
         </DialogHeader>
 
@@ -35,7 +36,7 @@ export function DeleteCategoryDialog({
         </p>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose} disabled={deleting}>
+          <Button variant="outline" onClick={onClose} disabled={deleting}>
             Cancelar
           </Button>
           <Button variant="danger" onClick={onConfirm} loading={deleting}>

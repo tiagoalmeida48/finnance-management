@@ -30,3 +30,17 @@ export function parseCurrencyInput(input: string): number {
   const cleaned = input.replace(/\D/g, '');
   return Number(cleaned) / 100;
 }
+
+export function getInitials(name?: string | null): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
+  return `${parts[0].charAt(0)}${last}`.toUpperCase();
+}
+
+export function todayInputValue(): string {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}

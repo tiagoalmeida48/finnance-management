@@ -1,2 +1,11 @@
 export { cn } from './cn';
-export { formatCurrency, formatDate, formatMonthYear, formatPercent, parseCurrencyInput } from './format';
+export { onRowClick } from './dom';
+export {
+  formatCurrency,
+  formatDate,
+  formatMonthYear,
+  formatPercent,
+  getInitials,
+  parseCurrencyInput,
+  todayInputValue,
+} from './format';
